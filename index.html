@@ -493,9 +493,48 @@ button.color{gap:3px;font-size:9px}.color>.swatch{flex-basis:8px;width:8px;heigh
  .printstrip{position:relative}
  .printstrip::after{content:"";position:absolute;inset:0;border-left:.15mm solid #222;border-right:.15mm solid #222;z-index:2;pointer-events:none}
 }
+
+@media screen{
+ .sub-hidden input.sub{visibility:hidden;pointer-events:none}
+ .sub-hidden .row-captions span:nth-child(3),.sub-hidden #clearSubs{visibility:hidden;pointer-events:none}
+}
+@media print{
+ .sub-hidden .psub{display:none!important}
+ .sub-hidden .printcell>.pname{top:0!important;height:100%!important}
+}
+
+@media screen{
+ .cell{border-color:#778b9d}
+ button.color{border-bottom-color:#778b9d}
+}
+@media print{
+ .printstrip .printcell{border-right-color:#444}
+}
+
+@media screen{
+ .editor-shell>.row-clear .sub-setting{position:absolute;top:132px;left:0;width:90px;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:11px;white-space:nowrap}
+ .editor-shell>.row-clear .sub-setting #showSub{position:relative;top:auto;left:auto;right:auto;width:52px;height:24px;padding:0;transform:none;font-size:10px;line-height:1;border-radius:20px}
+ .editor-shell>.row-clear .sub-setting #showSub .toggle-thumb{width:16px;height:16px}
+ .print-settings{display:flex;flex-direction:column;align-items:center;gap:6px}
+ .print-settings>.setting:not(.saturation-setting):not(.fill-setting){margin-top:12px}
+ .print-settings>.setting{display:grid!important;grid-template-columns:105px 110px 52px 90px;column-gap:12px;align-items:center;justify-content:center;transform:none!important;width:auto}
+ .print-settings>.saturation-setting{order:1}
+ .print-settings>.fill-setting{order:0}
+ .print-settings>.setting:not(.saturation-setting):not(.fill-setting){order:2}
+ .print-settings>.saturation-setting>span:first-child,.print-settings>.fill-setting>span:first-child{text-align:right}
+ .print-settings>.saturation-setting>span:nth-child(2),.print-settings>.fill-setting>span:nth-child(2){text-align:right}
+ .print-settings>.setting:not(.saturation-setting):not(.fill-setting)>span{grid-column:1 / 3;text-align:right}
+ .print-settings>.setting:not(.saturation-setting):not(.fill-setting)>button{grid-column:3}
+ .setting-caption,.fill-caption{font-size:11px;letter-spacing:.5px;color:#586e82}
+}
+
+@media print{
+ /* Local calibration trial: enlarge printed content by 0.5%, centered on A4. */
+ #printSheet,.print-footer{left:calc((277mm - var(--total) * 1.005) / 2)!important;transform:scale(1.005);transform-origin:top left}
+}
 </style>
 <main><div class="top-section"><div class="title-section"><header><div><h1>A360 — LABEL GENERATOR</h1><p>Create one label strip. Print ten copies on A4.</p></div></header><nav class="model-picker" aria-label="Mixer model"><button type="button" data-model="A360" aria-pressed="true">A360</button><button type="button" data-model="A640" aria-pressed="false">A640</button></nav></div></div>
-<div class="editor-heading"><span><i></i> CHANNEL LABELS</span><span>A4 LANDSCAPE / 10 COPIES</span></div><div class="editor-shell"><div class="workspace"><div class="preview-content"><div class="row-captions" aria-hidden="true"><span>COLOR</span><span>NAME</span><span>SUB</span></div><div class="labels" id="labels"></div><div class="screen-ruler" id="screenRuler"><svg class="ruler-lines" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0V6H100V0 M10 4V6 M20 4V6 M30 4V6 M40 4V6 M50 4V6 M60 4V6 M70 4V6 M80 4V6 M90 4V6" fill="none" stroke="currentColor" stroke-width="0.15"/></svg><span>100 mm calibration ruler</span></div></div></div><div class="row-clear"><button type="button" id="clearColors" title="Clear all colors" aria-label="Clear all colors">Clear Color</button><button type="button" id="clearNames" title="Clear all names" aria-label="Clear all names">Clear Name</button><button type="button" id="clearSubs" title="Clear all subtitles" aria-label="Clear all subtitles">Clear Sub</button></div></div><section class="project-info" aria-label="Project information"><div class="setting"><span>Print information</span><button type="button" id="showInfo" class="toggle" role="switch" aria-checked="true" aria-label="Print information"><span class="toggle-text">ON</span><span class="toggle-thumb"></span></button></div>
+<div class="editor-heading"><span><i></i> CHANNEL LABELS</span><span>A4 LANDSCAPE / 10 COPIES</span></div><div class="editor-shell"><div class="workspace"><div class="preview-content"><div class="row-captions" aria-hidden="true"><span>COLOR</span><span>NAME</span><span>SUB</span></div><div class="labels" id="labels"></div><div class="screen-ruler" id="screenRuler"><svg class="ruler-lines" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0V6H100V0 M10 4V6 M20 4V6 M30 4V6 M40 4V6 M50 4V6 M60 4V6 M70 4V6 M80 4V6 M90 4V6" fill="none" stroke="currentColor" stroke-width="0.15"/></svg><span>100 mm calibration ruler</span></div></div></div><div class="row-clear"><button type="button" id="clearColors" title="Clear all colors" aria-label="Clear all colors">Clear Color</button><button type="button" id="clearNames" title="Clear all names" aria-label="Clear all names">Clear Name</button><button type="button" id="clearSubs" title="Clear all subtitles" aria-label="Clear all subtitles">Clear Sub</button><div class="setting sub-setting"><span>Show Sub</span><button type="button" id="showSub" class="toggle" role="switch" aria-checked="true" aria-label="Show subtitles"><span class="toggle-text">ON</span><span class="toggle-thumb"></span></button></div></div></div><section class="project-info" aria-label="Project information"><div class="setting"><span>Print information</span><button type="button" id="showInfo" class="toggle" role="switch" aria-checked="true" aria-label="Print information"><span class="toggle-text">ON</span><span class="toggle-thumb"></span></button></div>
 <label for="infoArtist">Artist:<input type="text" id="infoArtist" maxlength="80" autocomplete="off"></label>
 <label for="infoEngineer">Engineer:<input type="text" id="infoEngineer" maxlength="80" autocomplete="off"></label>
 <label for="infoEvent">Event:<input type="text" id="infoEvent" maxlength="80" autocomplete="off"></label>
@@ -503,8 +542,10 @@ button.color{gap:3px;font-size:9px}.color>.swatch{flex-basis:8px;width:8px;heigh
 </section>
 
 <div class="print-settings">
+<div class="setting saturation-setting"><span class="setting-caption">SATURATION:</span><span class="mode-label" id="originalLabel">Light</span><button type="button" id="vividColors" class="toggle mode-toggle" role="switch" aria-checked="false" aria-label="Vivid colors"><span class="toggle-thumb"></span></button><span class="mode-label" id="vividLabel">Vivid</span></div>
+
 <div class="setting"><span>Calibration ruler</span><button type="button" id="showRuler" class="toggle" role="switch" aria-checked="true" aria-label="Calibration ruler"><span class="toggle-text">ON</span><span class="toggle-thumb"></span></button></div>
-<div class="setting fill-setting"><span class="fill-caption">COLOR:</span><span class="mode-label" id="headerLabel">Header only</span><button type="button" id="fillMode" class="toggle mode-toggle" role="switch" aria-checked="true" aria-label="Color fill: Full cell or Header only"><span class="toggle-thumb"></span></button><span class="mode-label" id="fullLabel">Full cell</span></div>
+<div class="setting fill-setting"><span class="fill-caption">COLOR BAR:</span><span class="mode-label" id="headerLabel">Header only</span><button type="button" id="fillMode" class="toggle mode-toggle" role="switch" aria-checked="true" aria-label="Color fill: Full cell or Header only"><span class="toggle-thumb"></span></button><span class="mode-label" id="fullLabel">Full cell</span></div>
 </div><div class="actions"><button class="primary" id="print">PRINT / SAVE PDF</button><button type="button" id="shareLink">Share Link</button><span id="status" role="status">Saved in this browser</span></div>
 <div class="help"><ol>
 <li><span lang="en">Your edits are saved in the URL. Copy the URL or bookmark the page to keep or share your edits.</span><br><span lang="zh-Hant">你編輯的資訊都保存在網址中，複製網址或新增書籤，即可保留或分享你的編輯。</span></li>
@@ -514,9 +555,9 @@ button.color{gap:3px;font-size:9px}.color>.swatch{flex-basis:8px;width:8px;heigh
 <div id="printSheet"></div><div class="print-footer"><div class="ruler"><svg class="ruler-lines" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0V6H100V0 M10 4V6 M20 4V6 M30 4V6 M40 4V6 M50 4V6 M60 4V6 M70 4V6 M80 4V6 M90 4V6" fill="none" stroke="currentColor" stroke-width="0.15"/></svg><span>100 mm calibration ruler</span></div>
 <div id="printInfo" class="print-info"></div></div>
 <footer>An independent tool. Not affiliated with Aviom · <a href="https://aviom.com/wp-content/uploads/2026/07/156_A360-User-Guide.pdf#page=83" target="_blank" rel="noopener" id="dimensionsLink">Dimensions</a></footer></main>
-<script>function colorsafe(c){return /^#[0-9a-f]{6}$/i.test(c)?c:'#ffffff'}
+<script>function colorsafe(c){const legacy={"#c5a38b": "#ac7448", "#f5aaaa": "#ef6868", "#f3bd85": "#f49a3c", "#f8df8b": "#f1cc35", "#b9dfa0": "#75bd55", "#a9d5f2": "#579edb", "#dfb8ec": "#b178cf", "#c4cbd2": "#98a3af"};return /^#[0-9a-f]{6}$/i.test(c)?(legacy[c.toLowerCase()]||c):'#ffffff'}
 
-'use strict';const $=id=>document.getElementById(id);const key='a360-label-v1';const blank=()=>({version:1,showInfo:true,info:{engineer:'',artist:'',event:'',date:''},showRuler:true,fillMode:'full',title:'',dual:'',font:9,copies:1,channels:Array.from({length:16},()=>({name:'',sub:'',color:'#ffffff'}))});let state=blank();
+'use strict';const $=id=>document.getElementById(id);const key='a360-label-v1';const blank=()=>({version:1,saturation:'original',showSub:true,showInfo:true,info:{engineer:'',artist:'',event:'',date:''},showRuler:true,fillMode:'full',title:'',dual:'',font:9,copies:1,channels:Array.from({length:16},()=>({name:'',sub:'',color:'#ffffff'}))});let state=blank();
 const models={
  A360:{main:222.603,pitch:13.96,height:14.2418,gap:6.085416666666666,extra:13.49375,end:13.5815,shift:.18925,label:'Dual',extraShift:0,source:'https://aviom.com/wp-content/uploads/2026/07/156_A360-User-Guide.pdf#page=82',note:'A360: 222.603 × 14.2418 mm main strip. Channel spacing approximately 13.96 mm, inferred from the chassis drawing; label-page text states 13.69 mm. Dual width and gap are provisional. Test-print before use.'},
  A640:{main:223.36,pitch:13.96,height:14.5,gap:9.86,extra:13.96,end:13.96,shift:0,label:'Fav',extraShift:0,source:'https://aviom.com/wp-content/uploads/2026/07/8c2a11b6-e2bb-4133-95a9-45f1f1eeca5f.pdf#page=125',note:'A640: 223.36 × 14.5 mm main strip with a separate 13.96 mm Fav label and 9.86 mm gap. Dimensions and Favorite position inferred from the chassis drawing; the label page has inconsistent unit annotations. Test-print before use.'}
@@ -530,17 +571,17 @@ function syncModel(){
  document.querySelector('h1').textContent=currentModel+' — LABEL GENERATOR';$('modelNote').textContent=m.note;$('dimensionsLink').href=m.source;
  document.querySelectorAll('.model-picker [data-model]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.model===currentModel)));
 }
-function validate(v){if(!v||v.version!==1||!Array.isArray(v.channels)||v.channels.length!==16)throw Error('Invalid A360 settings');return{version:1,showInfo:v.showInfo!==false,info:Object.fromEntries(['engineer','artist','event','date'].map(k=>[k,String(v.info?.[k]||'').slice(0,k==='date'?10:80)])),showRuler:v.showRuler!==false,fillMode:v.fillMode==='header'?'header':'full',title:String(v.title||'').slice(0,100),dual:String(v.dual||'').slice(0,24),dualSub:String(v.dualSub||'').slice(0,16),dualColor:colorsafe(v.dualColor),font:[8,9,10,11].includes(+v.font)?+v.font:9,copies:[1,2,3].includes(+v.copies)?+v.copies:1,channels:v.channels.map(c=>({name:String(c?.name||'').slice(0,40),sub:String(c?.sub||'').slice(0,24),color:/^#[0-9a-f]{6}$/i.test(c?.color)?c.color:'#ffffff'}))}}
+function validate(v){if(!v||v.version!==1||!Array.isArray(v.channels)||v.channels.length!==16)throw Error('Invalid A360 settings');return{version:1,saturation:v.saturation==='vivid'?'vivid':'original',showSub:v.showSub!==false,showInfo:v.showInfo!==false,info:Object.fromEntries(['engineer','artist','event','date'].map(k=>[k,String(v.info?.[k]||'').slice(0,k==='date'?10:80)])),showRuler:v.showRuler!==false,fillMode:v.fillMode==='header'?'header':'full',title:String(v.title||'').slice(0,100),dual:String(v.dual||'').slice(0,24),dualSub:String(v.dualSub||'').slice(0,16),dualColor:colorsafe(v.dualColor),font:[8,9,10,11].includes(+v.font)?+v.font:9,copies:[1,2,3].includes(+v.copies)?+v.copies:1,channels:v.channels.map(c=>({name:String(c?.name||'').slice(0,40),sub:String(c?.sub||'').slice(0,24),color:colorsafe(c?.color)}))}}
 
 function encodeProject(data,model){
- const packed={v:1,m:model,c:data.channels.map(c=>[c.name,c.sub,c.color]),d:[data.dual,data.dualSub||'',data.dualColor||'#ffffff'],i:data.info,r:data.showRuler!==false,p:data.showInfo!==false,f:data.fillMode};
+ const packed={v:1,m:model,c:data.channels.map(c=>[c.name,c.sub,c.color]),d:[data.dual,data.dualSub||'',data.dualColor||'#ffffff'],i:data.info,r:data.showRuler!==false,p:data.showInfo!==false,s:data.showSub!==false,a:data.saturation,f:data.fillMode};
  const bytes=new TextEncoder().encode(JSON.stringify(packed));let binary='';for(const byte of bytes)binary+=String.fromCharCode(byte);return btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 }
 function decodeProject(encoded){
  if(encoded.length>30000||!/^[A-Za-z0-9_-]+$/.test(encoded))throw Error('Invalid share link');
  const binary=atob(encoded.replace(/-/g,'+').replace(/_/g,'/'));const packed=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(binary,c=>c.charCodeAt(0))));
  if(packed.v!==1||!['A360','A640'].includes(packed.m)||!Array.isArray(packed.c)||packed.c.length!==16||packed.c.some(c=>!Array.isArray(c)||c.length!==3)||!Array.isArray(packed.d))throw Error('Unsupported share link');
- const data=validate({version:1,channels:packed.c.map(c=>({name:c[0],sub:c[1],color:c[2]})),dual:packed.d[0],dualSub:packed.d[1],dualColor:packed.d[2],info:packed.i,showRuler:packed.r,showInfo:packed.p,fillMode:packed.f});return{data,model:packed.m};
+ const data=validate({version:1,channels:packed.c.map(c=>({name:c[0],sub:c[1],color:c[2]})),dual:packed.d[0],dualSub:packed.d[1],dualColor:packed.d[2],info:packed.i,showRuler:packed.r,showInfo:packed.p,showSub:packed.s,saturation:packed.a,fillMode:packed.f});return{data,model:packed.m};
 }
 let urlLoaded=false,invalidShare=false,urlTimer;
 function projectURL(){const url=new URL(location.href);url.searchParams.set('data',encodeProject(state,currentModel));return url.href}
@@ -560,7 +601,9 @@ try{
  if(encoded!==null){const project=decodeProject(encoded);state=project.data;currentModel=project.model;urlLoaded=true;try{localStorage.setItem(storageKey(),JSON.stringify(state));localStorage.setItem('aviom-active-model',currentModel)}catch{}}
 }catch{invalidShare=true}
 function message(t){$('status').textContent=t}function persist(){printSheet();scheduleProjectURL();try{localStorage.setItem(storageKey(),JSON.stringify(state));message('Saved in this browser')}catch{message('Browser storage is unavailable. Keep this page open to retain your edits.')}}function dark(hex){const n=hex.match(/\w\w/g).map(x=>parseInt(x,16));return n[0]*.299+n[1]*.587+n[2]*.114<150}
-const colors=['#ffffff','#c5a38b','#f5aaaa','#f3bd85','#f8df8b','#b9dfa0','#a9d5f2','#dfb8ec','#c4cbd2'];
+const colors=['#ffffff','#ac7448','#ef6868','#f49a3c','#f1cc35','#75bd55','#579edb','#b178cf','#98a3af','#000000'];
+const originalColors=['#ffffff','#c5a38b','#f5aaaa','#f3bd85','#f8df8b','#b9dfa0','#a9d5f2','#dfb8ec','#c4cbd2','#000000'];
+function paletteColor(value){const i=colors.indexOf(value);return state.saturation==='vivid'||i<0?value:originalColors[i]}
 let activeColorButton=null;
 const colorMenu=document.createElement('div');colorMenu.className='color-menu';colorMenu.hidden=true;colorMenu.setAttribute('aria-label','Channel colors');document.body.append(colorMenu);
 function closeColorMenu(){colorMenu.hidden=true;colorMenu.replaceChildren();if(activeColorButton)activeColorButton.setAttribute('aria-expanded','false');activeColorButton=null}
@@ -577,24 +620,24 @@ function render(){closeColorMenu();
 function makeCell(c,label,index){
  const cell=document.createElement('div');cell.className='cell';
  const number=document.createElement('div');number.className='number';number.textContent=label;
- const color=document.createElement('button');color.type='button';color.className='color';color.style.background=c.color;color.setAttribute('aria-label',`Channel ${label}: choose color`);color.setAttribute('aria-haspopup','true');color.setAttribute('aria-expanded','false');color.title='Choose color';
- const swatch=document.createElement('span');swatch.className='swatch';swatch.style.background=c.color;const arrow=document.createElement('span');arrow.textContent='⌄';const selectedName=document.createElement('span');selectedName.className='selected-color';selectedName.textContent=['NONE','BROWN','RED','ORANGE','YELLOW','GREEN','BLUE','PURPLE','GRAY'][colors.indexOf(c.color)]||'CUSTOM';color.append(swatch,selectedName);
+ const color=document.createElement('button');color.type='button';color.className='color';color.style.background=paletteColor(c.color);color.setAttribute('aria-label',`Channel ${label}: choose color`);color.setAttribute('aria-haspopup','true');color.setAttribute('aria-expanded','false');color.title='Choose color';
+ const swatch=document.createElement('span');swatch.className='swatch';swatch.style.background=paletteColor(c.color);const arrow=document.createElement('span');arrow.textContent='⌄';const selectedName=document.createElement('span');selectedName.className='selected-color';selectedName.textContent=['NONE','BROWN','RED','ORANGE','YELLOW','GREEN','BLUE','PURPLE','GRAY','BLACK'][colors.indexOf(c.color)]||'CUSTOM';color.append(swatch,selectedName);
  color.onclick=()=>{
   if(activeColorButton===color){closeColorMenu();return}
   closeColorMenu();activeColorButton=color;color.setAttribute('aria-expanded','true');
-  const labels=['NONE','BROWN','RED','ORANGE','YELLOW','GREEN','BLUE','PURPLE','GRAY'];
+  const labels=['NONE','BROWN','RED','ORANGE','YELLOW','GREEN','BLUE','PURPLE','GRAY','BLACK'];
   colors.forEach((value,i)=>{
    const option=document.createElement('button');option.type='button';option.className='color-option';option.setAttribute('aria-label',labels[i]);
-   const dot=document.createElement('span');dot.className='swatch';dot.style.background=value;
+   const dot=document.createElement('span');dot.className='swatch';dot.style.background=paletteColor(value);
    const text=document.createElement('span');text.textContent=labels[i];const check=document.createElement('span');check.className='check';check.textContent=value===c.color?'✓':'';option.append(dot,text,check);
-   option.onclick=()=>{c.color=value;selectedName.textContent=labels[i];if(index===16)state.dualColor=value;color.style.background=value;swatch.style.background=value;cell.style.setProperty('--preview-color',value);cell.style.background=value;cell.style.color=dark(value)?'#fff':'#171717';persist();closeColorMenu();color.focus()};
+   option.onclick=()=>{c.color=value;selectedName.textContent=labels[i];if(index===16)state.dualColor=value;color.style.background=paletteColor(value);swatch.style.background=paletteColor(value);cell.style.setProperty('--preview-color',paletteColor(value));cell.style.background=paletteColor(value);cell.style.color=value==='#000000'?'#fff':'#171717';persist();closeColorMenu();color.focus()};
    colorMenu.append(option);
   });
   colorMenu.hidden=false;const rect=color.getBoundingClientRect();colorMenu.style.left=Math.max(8,Math.min(rect.left,window.innerWidth-158))+'px';colorMenu.style.top=Math.max(8,Math.min(rect.bottom+5,window.innerHeight-380))+'px';colorMenu.querySelector('button').focus();
  };
 
- cell.style.setProperty('--preview-color',c.color);cell.style.background=c.color;
- cell.style.color=dark(c.color)?'#fff':'#171717';
+ cell.style.setProperty('--preview-color',paletteColor(c.color));cell.style.background=paletteColor(c.color);
+ cell.style.color=c.color==='#000000'?'#fff':'#171717';
  cell.append(number,color);
  for(const prop of ['name','sub']){
   const input=document.createElement('input');input.type='text';input.value=c[prop];input.placeholder='';input.maxLength=prop==='name'?24:16;input.className=prop;input.setAttribute('aria-label',label+' '+(prop==='name'?'Name':'Subtitle'));
@@ -609,11 +652,15 @@ $('clearNames').onclick=()=>{if(confirm('Clear all channel names?')){state.chann
 $('clearSubs').onclick=()=>{if(confirm('Clear all subtitles?')){state.channels.forEach(c=>c.sub='');state.dualSub='';render();persist()}};
 
 function syncSettings(){
+ document.documentElement.classList.toggle('sub-hidden',state.showSub===false);
+ $('originalLabel').classList.toggle('active-mode',state.saturation!=='vivid');$('vividLabel').classList.toggle('active-mode',state.saturation==='vivid');
  const ruler=state.showRuler!==false,full=state.fillMode!=='header';
- for(const [id,on] of [['showRuler',ruler],['fillMode',full],['showInfo',state.showInfo!==false]]){const button=$(id);button.setAttribute('aria-checked',String(on));const text=button.querySelector('.toggle-text');if(text)text.textContent=on?'ON':'OFF'}
+ for(const [id,on] of [['vividColors',state.saturation==='vivid'],['showSub',state.showSub!==false],['showRuler',ruler],['fillMode',full],['showInfo',state.showInfo!==false]]){const button=$(id);button.setAttribute('aria-checked',String(on));const text=button.querySelector('.toggle-text');if(text)text.textContent=on?'ON':'OFF'}
  $('headerLabel').classList.toggle('active-mode',!full);$('fullLabel').classList.toggle('active-mode',full);document.querySelector('.ruler').classList.toggle('ruler-off',!ruler);$('screenRuler').hidden=false;$('screenRuler').classList.toggle('ruler-invisible',!ruler);$('screenRuler').setAttribute('aria-hidden',String(!ruler));
  document.querySelector('.workspace').classList.toggle('header-preview',!full);
 }
+$('vividColors').onclick=()=>{state.saturation=state.saturation==='vivid'?'original':'vivid';syncSettings();render();persist()};
+$('showSub').onclick=()=>{state.showSub=state.showSub===false;syncSettings();persist()};
 $('showInfo').onclick=()=>{state.showInfo=state.showInfo===false;syncSettings();persist()};
 $('showRuler').onclick=()=>{state.showRuler=state.showRuler===false;syncSettings();persist()};
 $('fillMode').onclick=()=>{state.fillMode=state.fillMode==='header'?'full':'header';syncSettings();persist()};
@@ -675,7 +722,7 @@ function printSheet(){
  for(let n=0;n<10;n++){
   const row=document.createElement('div');row.className='printrow';
   const strip=document.createElement('div');strip.className='printstrip';
-  const build=c=>{const el=document.createElement('div');el.className='printcell';el.style.setProperty('--channel-color',c.color);el.style.background=state.fillMode==='header'?'#fff':c.color;el.style.color=state.fillMode==='header'?'#111':dark(c.color)?'#fff':'#111';const name=document.createElement('span');name.className='pname';name.textContent=c.name;const sub=document.createElement('span');sub.className='psub';sub.textContent=c.sub;el.append(name,sub);return el};
+  const build=c=>{const el=document.createElement('div');el.className='printcell';el.style.setProperty('--channel-color',paletteColor(c.color));el.style.background=state.fillMode==='header'?'#fff':paletteColor(c.color);el.style.color=state.fillMode!=='header'&&c.color==='#000000'?'#fff':'#111';const name=document.createElement('span');name.className='pname';name.textContent=c.name;const sub=document.createElement('span');sub.className='psub';sub.textContent=c.sub;el.append(name,sub);return el};
   state.channels.forEach(c=>strip.append(build(c)));
   const dual=build({name:state.dual,sub:state.dualSub||'',color:state.dualColor||'#ffffff'});dual.classList.add('printdual');row.append(strip,dual);sheet.append(row);
  }
