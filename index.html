@@ -1,5 +1,12 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aviom Label Generator</title>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aviom Label Generator</title><script>
+// Keep the desktop canvas on touch devices; pan and zoom the whole page.
+if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&matchMedia('(pointer:coarse)').matches)){
+ document.documentElement.classList.add('mobile-canvas');
+ const setMobileViewport=()=>{const landscape=matchMedia('(orientation:landscape)').matches;const width=landscape?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);const scale=landscape?Math.min(1,width/1440):Math.max(.5,width/1000);document.querySelector('meta[name="viewport"]').content='width=1440, initial-scale='+scale+', minimum-scale=0.2, maximum-scale=3, user-scalable=yes'};
+ setMobileViewport();window.addEventListener('orientationchange',setMobileViewport);
+}
+</script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#fff;color:#222;font:15px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}main{max-width:1160px;margin:70px auto;padding:0 30px}h1{font-size:32px;letter-spacing:-1px;margin:0 0 10px;font-weight:650}p{line-height:1.8;color:#777}header{display:flex;align-items:center;justify-content:space-between;gap:20px}button{font:inherit;cursor:pointer;border:1px solid #ddd;border-radius:5px;background:#fff;padding:9px 18px;color:#444}button:hover{background:#f2f2f2}button:focus-visible,input:focus-visible{outline:2px solid #3979d4;outline-offset:2px}.workspace{overflow:auto;padding:38px 0 28px;border-bottom:1px solid #eee}.labels{display:flex;align-items:flex-end;gap:26px;width:max-content;padding:24px 0 0}.strip{display:flex;gap:0}.cell{width:60px;position:relative;padding:0 3px 9px;background:#fff;border:1px solid #ddd;border-right:0;height:104px}.cell:last-child{border-right:1px solid #ddd}.number{position:absolute;top:-26px;left:0;width:100%;text-align:center;font-size:12px;color:#777}.color{display:block;width:calc(100% + 6px);height:17px;padding:0;margin:0 -3px 9px;border:0;border-bottom:1px solid #ddd;border-radius:0}.color:hover{filter:brightness(.94)}input{width:100%;min-width:0;text-align:center;font:inherit;border:1px dashed #bbb;background:transparent;color:inherit;padding:5px 0;border-radius:0}input.name{font-size:12px;font-weight:650;margin-bottom:5px}input.sub{font-size:10px}input::placeholder{font-weight:400;color:#999}.dual{border-right:1px solid #ddd}.actions{display:flex;gap:12px;margin:25px 0 16px;align-items:center}.primary{background:#222;color:#fff;border-color:#222;padding:12px 26px}.primary:hover{background:#444}.help{font-size:13px;line-height:2;color:#777;margin-top:24px}.help ol{padding-left:20px}#status{font-size:12px;color:#999}footer{font-size:12px;color:#999;margin-top:40px}a{color:inherit}.ruler{display:none}.note{font-size:12px;color:#999;max-width:700px}input:focus{background:#ffffff70} @media(max-width:700px){main{margin:32px auto;padding:0 20px}h1{font-size:27px}}
 @page{size:A4 landscape;margin:15mm}
@@ -551,6 +558,14 @@ button.color{gap:3px;font-size:9px}.color>.swatch{flex-basis:8px;width:8px;heigh
   .actions{display:flex;justify-content:center;flex-wrap:wrap;gap:16px}
   .actions>.share-links{margin-left:0;flex-wrap:wrap;justify-content:center}
  }
+}
+
+@media screen{
+ html.mobile-canvas,html.mobile-canvas body{min-width:1440px}
+ .mobile-canvas .workspace{overflow:visible}
+ .mobile-canvas .editor-shell{overflow:visible}
+ .mobile-canvas input{font-size:16px!important}
+ .mobile-canvas .date-fields input,.mobile-canvas .date-fields select{font-size:11px!important}
 }
 </style>
 <main><div class="top-section"><div class="title-section"><header><div><h1>A360 — LABEL GENERATOR</h1><p>Create one label strip. Print ten copies on A4.</p></div></header><nav class="model-picker" aria-label="Mixer model"><button type="button" data-model="A360" aria-pressed="true">A360</button><button type="button" data-model="A640" aria-pressed="false">A640</button></nav></div></div>
