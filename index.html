@@ -532,6 +532,26 @@ button.color{gap:3px;font-size:9px}.color>.swatch{flex-basis:8px;width:8px;heigh
  /* Local calibration trial: enlarge printed content by 0.5%, centered on A4. */
  #printSheet,.print-footer{left:calc((277mm - var(--total) * 1.005) / 2)!important;transform:scale(1.005);transform-origin:top left}
 }
+
+@media screen{
+ .share-links{display:flex;align-items:center;gap:8px;margin-left:28px}
+ .share-links>span{font-size:12px;margin-right:4px;color:#586e82}
+ .share-links #shareLink,.share-links #shareDefault{width:160px;padding:12px 0;font-size:12px;letter-spacing:.5px}
+ .share-links #shareLink{background:#52697d;color:#f2f5f7;border-color:#74899c}
+ .share-links #shareLink:hover{background:#405970}
+ .share-links #shareDefault{background:#d7dce1;color:#354b60;border:1px solid #74899c}
+ .share-links #shareDefault:hover{background:#cbd5df}
+}
+
+@media screen{
+ .actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:55px;align-items:center}
+ .actions>#print{grid-column:1;justify-self:end}
+ .actions>.share-links{grid-column:2;justify-self:start;margin-left:0}
+ @media(max-width:760px){
+  .actions{display:flex;justify-content:center;flex-wrap:wrap;gap:16px}
+  .actions>.share-links{margin-left:0;flex-wrap:wrap;justify-content:center}
+ }
+}
 </style>
 <main><div class="top-section"><div class="title-section"><header><div><h1>A360 — LABEL GENERATOR</h1><p>Create one label strip. Print ten copies on A4.</p></div></header><nav class="model-picker" aria-label="Mixer model"><button type="button" data-model="A360" aria-pressed="true">A360</button><button type="button" data-model="A640" aria-pressed="false">A640</button></nav></div></div>
 <div class="editor-heading"><span><i></i> CHANNEL LABELS</span><span>A4 LANDSCAPE / 10 COPIES</span></div><div class="editor-shell"><div class="workspace"><div class="preview-content"><div class="row-captions" aria-hidden="true"><span>COLOR</span><span>NAME</span><span>SUB</span></div><div class="labels" id="labels"></div><div class="screen-ruler" id="screenRuler"><svg class="ruler-lines" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0V6H100V0 M10 4V6 M20 4V6 M30 4V6 M40 4V6 M50 4V6 M60 4V6 M70 4V6 M80 4V6 M90 4V6" fill="none" stroke="currentColor" stroke-width="0.15"/></svg><span>100 mm calibration ruler</span></div></div></div><div class="row-clear"><button type="button" id="clearColors" title="Clear all colors" aria-label="Clear all colors">Clear Color</button><button type="button" id="clearNames" title="Clear all names" aria-label="Clear all names">Clear Name</button><button type="button" id="clearSubs" title="Clear all subtitles" aria-label="Clear all subtitles">Clear Sub</button><div class="setting sub-setting"><span>Show Sub</span><button type="button" id="showSub" class="toggle" role="switch" aria-checked="true" aria-label="Show subtitles"><span class="toggle-text">ON</span><span class="toggle-thumb"></span></button></div></div></div><section class="project-info" aria-label="Project information"><div class="setting"><span>Print information</span><button type="button" id="showInfo" class="toggle" role="switch" aria-checked="true" aria-label="Print information"><span class="toggle-text">ON</span><span class="toggle-thumb"></span></button></div>
@@ -546,7 +566,7 @@ button.color{gap:3px;font-size:9px}.color>.swatch{flex-basis:8px;width:8px;heigh
 
 <div class="setting"><span>Calibration ruler</span><button type="button" id="showRuler" class="toggle" role="switch" aria-checked="true" aria-label="Calibration ruler"><span class="toggle-text">ON</span><span class="toggle-thumb"></span></button></div>
 <div class="setting fill-setting"><span class="fill-caption">COLOR BAR:</span><span class="mode-label" id="headerLabel">Header only</span><button type="button" id="fillMode" class="toggle mode-toggle" role="switch" aria-checked="true" aria-label="Color fill: Full cell or Header only"><span class="toggle-thumb"></span></button><span class="mode-label" id="fullLabel">Full cell</span></div>
-</div><div class="actions"><button class="primary" id="print">PRINT / SAVE PDF</button><button type="button" id="shareLink">Share Link</button><span id="status" role="status">Saved in this browser</span></div>
+</div><div class="actions"><button class="primary" id="print">PRINT / SAVE PDF</button><div class="share-links" role="group" aria-label="Share Link"><button type="button" id="shareLink" title="Copy a link to your current edits">Share Edited Link</button><button type="button" id="shareDefault" title="Copy a link to a blank default project">Share Default Link</button></div><span id="status" role="status">Saved in this browser</span></div>
 <div class="help"><ol>
 <li><span lang="en">Your edits are saved in the URL. Copy the URL or bookmark the page to keep or share your edits.</span><br><span lang="zh-Hant">你編輯的資訊都保存在網址中，複製網址或新增書籤，即可保留或分享你的編輯。</span></li>
 <li><span lang="en">Print ten copies on A4 in landscape at 100% scale. Turn off headers and footers; enable background graphics for color.</span><br><span lang="zh-Hant">使用 A4 橫向、100% 比例列印十條標籤。請關閉頁首及頁尾；彩色列印請開啟背景圖形。</span></li>
@@ -590,7 +610,7 @@ function isDefaultProject(data){
  return data.channels.every(c=>!c.name&&!c.sub&&c.color.toLowerCase()==='#ffffff')&&!data.dual&&!data.dualSub&&(!data.dualColor||data.dualColor.toLowerCase()==='#ffffff')&&!data.info.artist&&!data.info.engineer&&!data.info.event&&data.info.date===today&&data.showSub!==false&&data.showInfo!==false&&data.showRuler!==false&&data.fillMode!=='header'&&data.saturation!=='vivid';
 }
 function projectURL(forceSnapshot=false){
- const url=new URL(location.href);url.searchParams.delete('update');url.searchParams.delete('model');
+ const url=new URL(location.href);url.searchParams.delete('update');url.searchParams.delete('model');url.searchParams.delete('default');
  if(!forceSnapshot&&isDefaultProject(state)){url.searchParams.delete('data');if(currentModel==='A640')url.searchParams.set('model','A640')}
  else url.searchParams.set('data',encodeProject(state,currentModel));
  return url.href;
@@ -610,6 +630,7 @@ try{
  const encoded=new URL(location.href).searchParams.get('data');
  if(encoded!==null){const project=decodeProject(encoded);state=project.data;currentModel=project.model;urlLoaded=true;try{localStorage.setItem(storageKey(),JSON.stringify(state));localStorage.setItem('aviom-active-model',currentModel)}catch{}}
 }catch{invalidShare=true}
+if(new URL(location.href).searchParams.get('default')==='1'&&!new URL(location.href).searchParams.has('data')){state=blank();currentModel=new URL(location.href).searchParams.get('model')==='A640'?'A640':'A360';invalidShare=false;}
 function message(t){$('status').textContent=t}function persist(){printSheet();scheduleProjectURL();try{localStorage.setItem(storageKey(),JSON.stringify(state));message('Saved in this browser')}catch{message('Browser storage is unavailable. Keep this page open to retain your edits.')}}function dark(hex){const n=hex.match(/\w\w/g).map(x=>parseInt(x,16));return n[0]*.299+n[1]*.587+n[2]*.114<150}
 const colors=['#ffffff','#ac7448','#ef6868','#f49a3c','#f1cc35','#75bd55','#579edb','#b178cf','#98a3af','#000000'];
 const originalColors=['#ffffff','#c5a38b','#f5aaaa','#f3bd85','#f8df8b','#b9dfa0','#a9d5f2','#dfb8ec','#c4cbd2','#000000'];
@@ -755,10 +776,11 @@ function alignSettingSwitches(){
 }
 requestAnimationFrame(alignSettingSwitches);document.fonts.ready.then(alignSettingSwitches);window.addEventListener('resize',alignSettingSwitches);
 
-$('shareLink').onclick=async()=>{
- clearTimeout(urlTimer);const url=projectURL(true);
- try{await navigator.clipboard.writeText(url);message(location.protocol==='file:'?'Local link copied · publish the website before sharing with others':'Share link copied')}catch{window.prompt('Copy this share link:',url)}
-};
+async function copyShareURL(url,label){
+ try{await navigator.clipboard.writeText(url);message(location.protocol==='file:'?'Local link copied · publish the website before sharing with others':label+' link copied')}catch{window.prompt('Copy this '+label.toLowerCase()+' link:',url)}
+}
+$('shareLink').onclick=()=>{clearTimeout(urlTimer);copyShareURL(projectURL(true),'Edited')};
+$('shareDefault').onclick=()=>{const url=new URL(location.href);url.search='';url.hash='';url.searchParams.set('default','1');if(currentModel==='A640')url.searchParams.set('model','A640');copyShareURL(url.href,'Default')};
 if(invalidShare)message('Invalid share link · restored your last local edits');
 else{updateProjectURL();if(urlLoaded)message('Loaded from share link')}
 window.addEventListener('pagehide',()=>{if(!invalidShare||urlLoaded)updateProjectURL()});
