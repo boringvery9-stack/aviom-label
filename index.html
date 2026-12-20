@@ -62,7 +62,7 @@ button.color{gap:3px;font-size:9px}.color>.swatch{flex-basis:8px;width:8px;heigh
  .primary{background:var(--green);border:1px solid #74899c;color:#f2f5f7;border-radius:0;font-family:inherit;font-size:12px;font-weight:400;letter-spacing:1px;padding:12px 26px}
  .primary:hover{background:#405970}
  #status{position:absolute;top:calc(100% + 10px);left:0;right:0;text-align:center;font-size:10px;color:#778694;pointer-events:none}
- .help{border-top:1px solid #b9c4ce;text-align:center;padding-top:18px;margin-top:0;font-size:11px;color:var(--muted)}
+ .help{border-top:1px solid #b9c4ce;text-align:center;padding-top:18px;margin-top:0;font-size:13px;color:var(--muted)}
  .help ol{list-style:none;padding:0;margin:0;counter-reset:steps}
  .help li{margin:5px 0;counter-increment:steps}
  .help li::before{content:counter(steps) ". ";color:#536e87}
@@ -192,22 +192,22 @@ button.color{gap:3px;font-size:9px}.color>.swatch{flex-basis:8px;width:8px;heigh
 }
 
 @media screen{
- .workspace{padding-left:64px}
+ .workspace{padding-left:54px}
  .preview-content{position:relative}
  .row-captions{position:absolute;left:-54px;top:27px;width:46px;height:130px;color:#586e82;font-size:10px;letter-spacing:.2px;text-align:right;pointer-events:none}
  .row-captions span{position:absolute;right:0;line-height:16px;transform:translateY(-50%)}
  .row-captions span:nth-child(1){top:23px}
  .row-captions span:nth-child(2){top:70px}
  .row-captions span:nth-child(3){top:104px}
- @media(max-width:900px){.workspace{padding-left:64px}}
+ @media(max-width:900px){.workspace{padding-left:54px}}
 }
 @media print{.row-captions{display:none!important}}
 
 @media screen{
- .workspace{padding-left:88px}
- .row-captions{left:-74px;width:58px;font-size:12px;font-weight:500;letter-spacing:.5px;text-align:center}
+ .workspace{padding-left:54px}
+ .row-captions{left:-64px;width:46px;font-size:12px;font-weight:500;letter-spacing:.5px;text-align:center}
  .row-captions span{left:0;right:0;width:100%}
- @media(max-width:900px){.workspace{padding-left:88px}}
+ @media(max-width:900px){.workspace{padding-left:54px}}
 }
 
 @media screen{
@@ -474,9 +474,9 @@ button.color{gap:3px;font-size:9px}.color>.swatch{flex-basis:8px;width:8px;heigh
 }
 
 @media screen{
- .top-section{min-height:0;margin-bottom:38px}
+ .top-section{min-height:0;margin-bottom:5px}
  .title-section .model-picker{margin-bottom:0}
- @media(max-width:650px){.top-section{margin-bottom:32px}}
+ @media(max-width:650px){.top-section{margin-bottom:5px}}
 }
 
 @media screen{
@@ -500,7 +500,10 @@ button.color{gap:3px;font-size:9px}.color>.swatch{flex-basis:8px;width:8px;heigh
 <div class="setting"><span>Calibration ruler</span><button type="button" id="showRuler" class="toggle" role="switch" aria-checked="true" aria-label="Calibration ruler"><span class="toggle-text">ON</span><span class="toggle-thumb"></span></button></div>
 <div class="setting fill-setting"><span class="fill-caption">COLOR:</span><span class="mode-label" id="headerLabel">Header only</span><button type="button" id="fillMode" class="toggle mode-toggle" role="switch" aria-checked="true" aria-label="Color fill: Full cell or Header only"><span class="toggle-thumb"></span></button><span class="mode-label" id="fullLabel">Full cell</span></div>
 </div><div class="actions"><button class="primary" id="print">PRINT / SAVE PDF</button><button type="button" id="shareLink">Share Link</button><span id="status" role="status">Saved in this browser</span></div>
-<div class="help"><ol><li>Enter channel names and optional subtitles directly on the strip.</li><li>Choose a color from the menu above each channel.</li><li>Print ten copies on A4 in landscape at 100% scale. Turn off headers and footers; enable background graphics for color.</li></ol></div>
+<div class="help"><ol>
+<li><span lang="en">Your edits are saved in the URL. Copy the URL or bookmark the page to keep or share your edits.</span><br><span lang="zh-Hant">你編輯的資訊都保存在網址中，複製網址或新增書籤，即可保留或分享你的編輯。</span></li>
+<li><span lang="en">Print ten copies on A4 in landscape at 100% scale. Turn off headers and footers; enable background graphics for color.</span><br><span lang="zh-Hant">使用 A4 橫向、100% 比例列印十條標籤。請關閉頁首及頁尾；彩色列印請開啟背景圖形。</span></li>
+</ol></div>
 <p class="note" id="modelNote">Drawing-based layout: 222.603 × 14.2418 mm strip; approximately 13.96 mm channel spacing measured from the official chassis drawing. The manual’s label page states 13.69 mm instead. Dual width and gap remain provisional. Test-print alignment before use.</p>
 <div id="printSheet"></div><div class="print-footer"><div class="ruler"><svg class="ruler-lines" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0V6H100V0 M10 4V6 M20 4V6 M30 4V6 M40 4V6 M50 4V6 M60 4V6 M70 4V6 M80 4V6 M90 4V6" fill="none" stroke="currentColor" stroke-width="0.15"/></svg><span>100 mm calibration ruler</span></div>
 <div id="printInfo" class="print-info"></div></div>
