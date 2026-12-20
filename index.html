@@ -563,6 +563,7 @@ const models={
  A640:{main:223.36,pitch:13.96,height:14.5,gap:9.86,extra:13.96,end:13.96,shift:0,label:'Fav',extraShift:0,source:'https://aviom.com/wp-content/uploads/2026/07/8c2a11b6-e2bb-4133-95a9-45f1f1eeca5f.pdf#page=125',note:'A640: 223.36 × 14.5 mm main strip with a separate 13.96 mm Fav label and 9.86 mm gap. Dimensions and Favorite position inferred from the chassis drawing; the label page has inconsistent unit annotations. Test-print before use.'}
 };
 let currentModel='A360';try{const active=localStorage.getItem('aviom-active-model');if(models[active])currentModel=active}catch{}
+try{const requested=new URL(location.href).searchParams.get('model');if(models[requested])currentModel=requested}catch{}
 function storageKey(){return 'aviom-shared-labels-v1'}
 function syncModel(){
  const m=models[currentModel],root=document.documentElement;root.dataset.model=currentModel;
@@ -584,7 +585,16 @@ function decodeProject(encoded){
  const data=validate({version:1,channels:packed.c.map(c=>({name:c[0],sub:c[1],color:c[2]})),dual:packed.d[0],dualSub:packed.d[1],dualColor:packed.d[2],info:packed.i,showRuler:packed.r,showInfo:packed.p,showSub:packed.s,saturation:packed.a,fillMode:packed.f});return{data,model:packed.m};
 }
 let urlLoaded=false,invalidShare=false,urlTimer;
-function projectURL(){const url=new URL(location.href);url.searchParams.set('data',encodeProject(state,currentModel));return url.href}
+function isDefaultProject(data){
+ const now=new Date(),today=String(now.getFullYear()).padStart(4,'0')+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+ return data.channels.every(c=>!c.name&&!c.sub&&c.color.toLowerCase()==='#ffffff')&&!data.dual&&!data.dualSub&&(!data.dualColor||data.dualColor.toLowerCase()==='#ffffff')&&!data.info.artist&&!data.info.engineer&&!data.info.event&&data.info.date===today&&data.showSub!==false&&data.showInfo!==false&&data.showRuler!==false&&data.fillMode!=='header'&&data.saturation!=='vivid';
+}
+function projectURL(forceSnapshot=false){
+ const url=new URL(location.href);url.searchParams.delete('update');url.searchParams.delete('model');
+ if(!forceSnapshot&&isDefaultProject(state)){url.searchParams.delete('data');if(currentModel==='A640')url.searchParams.set('model','A640')}
+ else url.searchParams.set('data',encodeProject(state,currentModel));
+ return url.href;
+}
 function updateProjectURL(){try{const url=projectURL();if(url!==location.href)history.replaceState(null,'',url);return url}catch{return null}}
 function scheduleProjectURL(){clearTimeout(urlTimer);urlTimer=setTimeout(updateProjectURL,120)}
 
@@ -746,7 +756,7 @@ function alignSettingSwitches(){
 requestAnimationFrame(alignSettingSwitches);document.fonts.ready.then(alignSettingSwitches);window.addEventListener('resize',alignSettingSwitches);
 
 $('shareLink').onclick=async()=>{
- clearTimeout(urlTimer);const url=updateProjectURL()||projectURL();
+ clearTimeout(urlTimer);const url=projectURL(true);
  try{await navigator.clipboard.writeText(url);message(location.protocol==='file:'?'Local link copied · publish the website before sharing with others':'Share link copied')}catch{window.prompt('Copy this share link:',url)}
 };
 if(invalidShare)message('Invalid share link · restored your last local edits');
