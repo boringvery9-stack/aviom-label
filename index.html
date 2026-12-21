@@ -604,7 +604,7 @@ button.color{gap:3px;font-size:9px}.color>.swatch{flex-basis:8px;width:8px;heigh
 
 <div class="setting"><span>Calibration ruler</span><button type="button" id="showRuler" class="toggle" role="switch" aria-checked="true" aria-label="Calibration ruler"><span class="toggle-text">ON</span><span class="toggle-thumb"></span></button></div>
 <div class="setting fill-setting"><span class="fill-caption">COLOR BAR:</span><span class="mode-label" id="headerLabel">Header only</span><button type="button" id="fillMode" class="toggle mode-toggle" role="switch" aria-checked="true" aria-label="Color fill: Full cell or Header only"><span class="toggle-thumb"></span></button><span class="mode-label" id="fullLabel">Full cell</span></div>
-</div><div class="actions"><button class="primary" id="print">PRINT / SAVE PDF</button><div class="share-links" role="group" aria-label="Share Link"><button type="button" id="shareLink" title="Copy a link to your current edits">Share Edited Link</button><button type="button" id="shareDefault" title="Copy a link to a blank default project">Share Default Link</button></div><span id="status" role="status">Saved in this browser</span></div>
+</div><div class="actions"><button class="primary" id="print">PRINT / SAVE PDF</button><div class="share-links" role="group" aria-label="Share Link"><button type="button" id="shareLink" title="Copy a link to your current edits">Share Edited Link</button><button type="button" id="shareDefault" title="Copy a link to a blank default project">Share Default Link</button></div><span id="status" role="status">Edits are saved in the URL</span></div>
 <div class="help"><ol>
 <li><span lang="en">Your edits are saved in the URL. Copy the URL or bookmark the page to keep or share your edits.</span><br><span lang="zh-Hant">你編輯的資訊都保存在網址中，複製網址或新增書籤，即可保留或分享你的編輯。</span></li>
 <li><span lang="en">Print ten copies on A4 in landscape at 100% scale. Turn off headers and footers; enable background graphics for color.</span><br><span lang="zh-Hant">使用 A4 橫向、100% 比例列印十條標籤。請關閉頁首及頁尾；彩色列印請開啟背景圖形。</span></li>
@@ -615,14 +615,13 @@ button.color{gap:3px;font-size:9px}.color>.swatch{flex-basis:8px;width:8px;heigh
 <footer>An independent tool. Not affiliated with Aviom · <a href="https://aviom.com/wp-content/uploads/2026/07/156_A360-User-Guide.pdf#page=83" target="_blank" rel="noopener" id="dimensionsLink">Dimensions</a></footer></main>
 <script>function colorsafe(c){const legacy={"#c5a38b": "#ac7448", "#f5aaaa": "#ef6868", "#f3bd85": "#f49a3c", "#f8df8b": "#f1cc35", "#b9dfa0": "#75bd55", "#a9d5f2": "#579edb", "#dfb8ec": "#b178cf", "#c4cbd2": "#98a3af"};return /^#[0-9a-f]{6}$/i.test(c)?(legacy[c.toLowerCase()]||c):'#ffffff'}
 
-'use strict';const $=id=>document.getElementById(id);const key='a360-label-v1';const blank=()=>({version:1,saturation:'original',showSub:true,showInfo:true,info:{engineer:'',artist:'',event:'',date:''},showRuler:true,fillMode:'full',title:'',dual:'',font:9,copies:1,channels:Array.from({length:16},()=>({name:'',sub:'',color:'#ffffff'}))});let state=blank();
+'use strict';const $=id=>document.getElementById(id);const blank=()=>({version:1,saturation:'original',showSub:true,showInfo:true,info:{engineer:'',artist:'',event:'',date:''},showRuler:true,fillMode:'full',title:'',dual:'',font:9,copies:1,channels:Array.from({length:16},()=>({name:'',sub:'',color:'#ffffff'}))});let state=blank();
 const models={
  A360:{main:222.603,pitch:13.96,height:14.2418,gap:6.085416666666666,extra:13.49375,end:13.5815,shift:.18925,label:'Dual',extraShift:0,source:'https://aviom.com/wp-content/uploads/2026/07/156_A360-User-Guide.pdf#page=82',note:'A360: 222.603 × 14.2418 mm main strip. Channel spacing approximately 13.96 mm, inferred from the chassis drawing; label-page text states 13.69 mm. Dual width and gap are provisional. Test-print before use.'},
  A640:{main:223.36,pitch:13.96,height:14.5,gap:9.86,extra:13.96,end:13.96,shift:0,label:'Fav',extraShift:0,source:'https://aviom.com/wp-content/uploads/2026/07/8c2a11b6-e2bb-4133-95a9-45f1f1eeca5f.pdf#page=125',note:'A640: 223.36 × 14.5 mm main strip with a separate 13.96 mm Fav label and 9.86 mm gap. Dimensions and Favorite position inferred from the chassis drawing; the label page has inconsistent unit annotations. Test-print before use.'}
 };
-let currentModel='A360';try{const active=localStorage.getItem('aviom-active-model');if(models[active])currentModel=active}catch{}
+let currentModel='A360';
 try{const requested=new URL(location.href).searchParams.get('model');if(models[requested])currentModel=requested}catch{}
-function storageKey(){return 'aviom-shared-labels-v1'}
 function syncModel(){
  const m=models[currentModel],root=document.documentElement;root.dataset.model=currentModel;
  for(const [k,v] of Object.entries({main:m.main,pitch:m.pitch,labelHeight:m.height,labelGap:m.gap,extra:m.extra,end:m.end,shift:m.shift,extraShift:m.extraShift,total:m.main+m.gap+m.extra,cropWidth:m.main+m.gap+m.extra+12}))root.style.setProperty('--'+k,v+'mm');
@@ -675,22 +674,14 @@ function updateProjectURL(){try{const url=projectURL();if(url!==location.href)hi
 function scheduleProjectURL(){clearTimeout(urlTimer);urlTimer=setTimeout(updateProjectURL,120)}
 
 try{
- const shared=localStorage.getItem(storageKey());
- const previous=localStorage.getItem(currentModel==='A360'?key:key+'-a640');
- const fallback=localStorage.getItem(currentModel==='A360'?key+'-a640':key);
- const saved=shared||previous||fallback;
- if(saved)state=validate(JSON.parse(saved));
- if(!shared&&saved)localStorage.setItem(storageKey(),JSON.stringify(state));
-}catch{}
-try{
  const encoded=new URL(location.href).searchParams.get('data');
- if(encoded!==null){const project=decodeProject(encoded);state=project.data;currentModel=project.model;urlLoaded=true;try{localStorage.setItem(storageKey(),JSON.stringify(state));localStorage.setItem('aviom-active-model',currentModel)}catch{}}
+ if(encoded!==null){const project=decodeProject(encoded);state=project.data;currentModel=project.model;urlLoaded=true;}
 }catch{invalidShare=true}
 if(new URL(location.href).searchParams.get('default')==='1'&&!new URL(location.href).searchParams.has('data')){state=blank();currentModel=new URL(location.href).searchParams.get('model')==='A640'?'A640':'A360';invalidShare=false;}
 if(presetTheme()&&!new URL(location.href).searchParams.has('data')){
  state=presetProject(presetTheme());currentModel=new URL(location.href).searchParams.get('model')==='A640'?'A640':'A360';invalidShare=false;
 }
-function message(t){$('status').textContent=t}function persist(){applyEgg();printSheet();scheduleOverflowCheck();scheduleProjectURL();try{localStorage.setItem(storageKey(),JSON.stringify(state));message('Saved in this browser')}catch{message('Browser storage is unavailable. Keep this page open to retain your edits.')}}function dark(hex){const n=hex.match(/\w\w/g).map(x=>parseInt(x,16));return n[0]*.299+n[1]*.587+n[2]*.114<150}
+function message(t){$('status').textContent=t}function persist(){applyEgg();printSheet();scheduleOverflowCheck();scheduleProjectURL();message('Edits are saved in the URL')}function dark(hex){const n=hex.match(/\w\w/g).map(x=>parseInt(x,16));return n[0]*.299+n[1]*.587+n[2]*.114<150}
 const colors=['#ffffff','#ac7448','#ef6868','#f49a3c','#f1cc35','#75bd55','#579edb','#b178cf','#98a3af','#000000'];
 const originalColors=['#ffffff','#c5a38b','#f5aaaa','#f3bd85','#f8df8b','#b9dfa0','#a9d5f2','#dfb8ec','#c4cbd2','#000000'];
 function paletteColor(value){const i=colors.indexOf(value);return state.saturation==='vivid'||i<0?value:originalColors[i]}
@@ -756,7 +747,7 @@ $('showRuler').onclick=()=>{state.showRuler=state.showRuler===false;syncSettings
 $('fillMode').onclick=()=>{state.fillMode=state.fillMode==='header'?'full':'header';syncSettings();persist()};
 document.querySelectorAll('.model-picker [data-model]').forEach(button=>button.onclick=()=>{
  if(button.dataset.model===currentModel)return;closeColorMenu();
- currentModel=button.dataset.model;try{localStorage.setItem('aviom-active-model',currentModel);localStorage.setItem(storageKey(),JSON.stringify(state))}catch{}
+ currentModel=button.dataset.model;
  syncModel();syncSettings();render();printSheet();persist();message('Model changed · '+currentModel);
 });
 
@@ -777,7 +768,7 @@ for(const [key,id] of [['engineer','infoEngineer'],['artist','infoArtist'],['eve
 const monthNames=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function option(select,value,text){const o=document.createElement('option');o.value=value;o.textContent=text;select.append(o)}
 option($('dateMonth'),'','Month');monthNames.forEach((m,i)=>option($('dateMonth'),String(i+1).padStart(2,'0'),m));
-if(!state.info.date&&!urlLoaded){const today=new Date();state.info.date=String(today.getFullYear()).padStart(4,'0')+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');try{localStorage.setItem(storageKey(),JSON.stringify(state))}catch{}}
+if(!state.info.date&&!urlLoaded){const today=new Date();state.info.date=String(today.getFullYear()).padStart(4,'0')+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');}
 const storedDate=/^(\d{4})-(\d{2})-(\d{2})$/.exec(state.info?.date||'');
 if(storedDate){$('dateYear').value=storedDate[1];$('dateMonth').value=storedDate[2];$('dateDay').value=String(Number(storedDate[3]))}
 function updateDate(){
@@ -871,7 +862,7 @@ document.fonts.ready.then(scheduleOverflowCheck);window.addEventListener('resize
 
 $('shareLink').onclick=()=>{clearTimeout(urlTimer);copyShareURL(projectURL(true),'Edited')};
 $('shareDefault').onclick=()=>{const url=clearPresetPath(new URL(location.href));url.search='';url.hash='';url.searchParams.set('default','1');if(currentModel==='A640')url.searchParams.set('model','A640');copyShareURL(url.href,'Default')};
-if(invalidShare)message('Invalid share link · restored your last local edits');
+if(invalidShare)message('Invalid share link · opened a blank project');
 else{updateProjectURL();if(urlLoaded)message('Loaded from share link')}
 window.addEventListener('pagehide',()=>{if(!invalidShare||urlLoaded)updateProjectURL()});
 
