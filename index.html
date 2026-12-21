@@ -869,16 +869,12 @@ window.addEventListener('pagehide',()=>{if(!invalidShare||urlLoaded)updateProjec
 
 function hasRainbowRun(channels,sequence){
  const colors=channels.map(channel=>channel.color.toLowerCase());
- const wild=color=>color==='#000000'||color==='#ffffff';
  for(let start=0;start+7<=colors.length;start++){
   const run=colors.slice(start,start+7);
-  const jokers=run.filter(wild);
-  if(new Set(jokers).size!==jokers.length)continue;
-  const anchor=run.findIndex(color=>!wild(color));
-  const base=sequence.indexOf(run[anchor]);
+  const base=sequence.indexOf(run[0]);
   if(base<0)continue;
   for(const step of [1,-1]){
-   if(run.every((color,i)=>wild(color)||color===sequence[(base+step*(i-anchor)+sequence.length)%sequence.length]))return true;
+   if(run.every((color,i)=>color===sequence[(base+step*i+sequence.length)%sequence.length]))return true;
   }
  }
  return false;
