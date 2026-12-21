@@ -869,6 +869,7 @@ window.addEventListener('pagehide',()=>{if(!invalidShare||urlLoaded)updateProjec
 
 function hasRainbowRun(channels,sequence){
  const colors=channels.map(channel=>channel.color.toLowerCase());
+ if(colors.includes('#000000')||colors.filter(color=>sequence.includes(color)).length<12)return false;
  for(let start=0;start+7<=colors.length;start++){
   const run=colors.slice(start,start+7);
   const base=sequence.indexOf(run[0]);
