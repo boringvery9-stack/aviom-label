@@ -402,6 +402,8 @@ button.color{gap:3px;font-size:9px}.color>.swatch{flex-basis:8px;width:8px;heigh
  main{position:relative;width:277mm!important;height:189mm!important;min-height:0!important;max-width:none!important;margin:0!important;padding:0!important;display:block!important;break-inside:avoid}
  #printSheet{position:absolute!important;top:6mm!important;left:calc((277mm - var(--total)) / 2)!important;margin:0!important;gap:0!important}
  .cropmarks{height:180mm!important}
+ .printrow{position:relative}
+ .printrow + .printrow::before{content:"";position:absolute;top:-.05mm;left:0;right:0;height:.1mm;background:#444;z-index:3;pointer-events:none}
  .print-footer{position:absolute!important;top:160mm!important;left:calc((277mm - var(--total)) / 2)!important;display:grid!important;grid-template-columns:100mm minmax(0,1fr);column-gap:10mm;align-items:start;width:var(--total)!important;margin:0!important;break-inside:avoid}
  .print-footer .ruler{grid-column:1;grid-row:1;width:100mm;margin:0!important}
  .print-info{grid-column:2;grid-row:1;align-self:start;justify-self:stretch;margin:0!important;min-width:0;line-height:1.15}
