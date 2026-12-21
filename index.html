@@ -867,9 +867,25 @@ if(invalidShare)message('Invalid share link · opened a blank project');
 else{updateProjectURL();if(urlLoaded)message('Loaded from share link')}
 window.addEventListener('pagehide',()=>{if(!invalidShare||urlLoaded)updateProjectURL()});
 
+function hasRainbowRun(channels,sequence){
+ const colors=channels.map(channel=>channel.color.toLowerCase());
+ const wild=color=>color==='#000000'||color==='#ffffff';
+ for(let start=0;start+7<=colors.length;start++){
+  const run=colors.slice(start,start+7);
+  const jokers=run.filter(wild);
+  if(new Set(jokers).size!==jokers.length)continue;
+  const anchor=run.findIndex(color=>!wild(color));
+  const base=sequence.indexOf(run[anchor]);
+  if(base<0)continue;
+  for(const step of [1,-1]){
+   if(run.every((color,i)=>wild(color)||color===sequence[(base+step*(i-anchor)+sequence.length)%sequence.length]))return true;
+  }
+ }
+ return false;
+}
 function applyEgg(){
  const sequence=['#ac7448','#ef6868','#f49a3c','#f1cc35','#75bd55','#579edb','#b178cf','#98a3af'];
- const theme=state.channels.every((channel,index)=>channel.color===sequence[index%8])?'rainbow':state.channels.every(channel=>channel.color==='#000000')&&state.dualColor==='#000000'?'night':'';
+ const theme=hasRainbowRun(state.channels,sequence)?'rainbow':state.channels.every(channel=>channel.color==='#000000')&&state.dualColor==='#000000'?'night':'';
  if(theme)document.body.dataset.egg=theme;else delete document.body.dataset.egg;
 }
 applyEgg();
