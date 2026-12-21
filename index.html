@@ -570,6 +570,26 @@ button.color{gap:3px;font-size:9px}.color>.swatch{flex-basis:8px;width:8px;heigh
 
 @media screen{input.print-overflow{color:#c62828!important;border-color:#c62828!important}}
 @media print{#overflowMeasure{display:none!important}}
+
+/* Hidden color-sequence backgrounds. Screen-only: printed geometry is unchanged. */
+@media screen {
+ body[data-egg]{isolation:isolate;--muted:#98a9b9}
+ body[data-egg]::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-position:center;background-size:cover}
+ body[data-egg="rainbow"]{background:#07132c}
+ body[data-egg="rainbow"]::before{background-image:linear-gradient(to bottom,rgba(3,9,24,.08) 0%,rgba(3,9,24,.08) 46%,rgba(3,9,24,.52) 72%,rgba(3,9,24,.62) 100%),url("background-rainbow.jpg");filter:blur(.22px)}
+ body[data-egg="night"]{background:#080a0d}
+ body[data-egg="night"]::before{background-image:url("background-night.jpg");background-position:right bottom;filter:grayscale(.9) brightness(.72)}
+ body[data-egg] header h1,body[data-egg] .model-picker button:not([aria-pressed=true]),body[data-egg] #status,body[data-egg] .editor-heading>span:last-child{color:#aab9c8}
+ body[data-egg] .print-settings,body[data-egg] .print-settings label,body[data-egg] .print-settings span,body[data-egg] .project-info,body[data-egg] .project-info label,body[data-egg] .row-clear{color:#b8c4cf!important}
+ body[data-egg] .mode-label,body[data-egg] .row-clear button{color:#c7d2df!important}
+ body[data-egg] .project-info>.setting>span,body[data-egg] .print-settings .setting>span{color:#d5dfeb!important;text-shadow:0 1px 3px #061021}
+ body[data-egg] .row-clear button{background:#0b172dcc;text-shadow:0 1px 2px #061021}
+ body[data-egg] .help,body[data-egg] .note,body[data-egg] footer{color:#b7c5d5;text-shadow:0 1px 3px #071322}
+ body[data-egg="rainbow"] .help{color:#e0e7ef;text-shadow:0 1px 3px #061021,0 0 8px #061021}
+ body[data-egg] .workspace,body[data-egg] .editor-heading>span:first-child{background:rgba(215,220,225,.58)}
+ body[data-egg] .editor-heading>span:first-child::after{background:transparent}
+ body[data-egg] input.name,body[data-egg] input.sub{background:#fafcfd!important}
+}
 </style>
 <main><div class="top-section"><div class="title-section"><header><div><h1>A360 — LABEL GENERATOR</h1><p>Create one label strip. Print ten copies on A4.</p></div></header><nav class="model-picker" aria-label="Mixer model"><button type="button" data-model="A360" aria-pressed="true">A360</button><button type="button" data-model="A640" aria-pressed="false">A640</button></nav></div></div>
 <div class="editor-heading"><span><i></i> CHANNEL LABELS</span><span>A4 LANDSCAPE / 10 COPIES</span></div><div class="editor-shell"><div class="workspace"><div class="preview-content"><div class="row-captions" aria-hidden="true"><span>COLOR</span><span>NAME</span><span>SUB</span></div><div class="labels" id="labels"></div><div class="screen-ruler" id="screenRuler"><svg class="ruler-lines" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0V6H100V0 M10 4V6 M20 4V6 M30 4V6 M40 4V6 M50 4V6 M60 4V6 M70 4V6 M80 4V6 M90 4V6" fill="none" stroke="currentColor" stroke-width="0.15"/></svg><span>100 mm calibration ruler</span></div></div></div><div class="row-clear"><button type="button" id="clearColors" title="Clear all colors" aria-label="Clear all colors">Clear Color</button><button type="button" id="clearNames" title="Clear all names" aria-label="Clear all names">Clear Name</button><button type="button" id="clearSubs" title="Clear all subtitles" aria-label="Clear all subtitles">Clear Sub</button><div class="setting sub-setting"><span>Show Sub</span><button type="button" id="showSub" class="toggle" role="switch" aria-checked="true" aria-label="Show subtitles"><span class="toggle-text">ON</span><span class="toggle-thumb"></span></button></div></div></div><section class="project-info" aria-label="Project information"><div class="setting"><span>Print information</span><button type="button" id="showInfo" class="toggle" role="switch" aria-checked="true" aria-label="Print information"><span class="toggle-text">ON</span><span class="toggle-thumb"></span></button></div>
@@ -649,7 +669,7 @@ try{
  if(encoded!==null){const project=decodeProject(encoded);state=project.data;currentModel=project.model;urlLoaded=true;try{localStorage.setItem(storageKey(),JSON.stringify(state));localStorage.setItem('aviom-active-model',currentModel)}catch{}}
 }catch{invalidShare=true}
 if(new URL(location.href).searchParams.get('default')==='1'&&!new URL(location.href).searchParams.has('data')){state=blank();currentModel=new URL(location.href).searchParams.get('model')==='A640'?'A640':'A360';invalidShare=false;}
-function message(t){$('status').textContent=t}function persist(){printSheet();scheduleOverflowCheck();scheduleProjectURL();try{localStorage.setItem(storageKey(),JSON.stringify(state));message('Saved in this browser')}catch{message('Browser storage is unavailable. Keep this page open to retain your edits.')}}function dark(hex){const n=hex.match(/\w\w/g).map(x=>parseInt(x,16));return n[0]*.299+n[1]*.587+n[2]*.114<150}
+function message(t){$('status').textContent=t}function persist(){applyEgg();printSheet();scheduleOverflowCheck();scheduleProjectURL();try{localStorage.setItem(storageKey(),JSON.stringify(state));message('Saved in this browser')}catch{message('Browser storage is unavailable. Keep this page open to retain your edits.')}}function dark(hex){const n=hex.match(/\w\w/g).map(x=>parseInt(x,16));return n[0]*.299+n[1]*.587+n[2]*.114<150}
 const colors=['#ffffff','#ac7448','#ef6868','#f49a3c','#f1cc35','#75bd55','#579edb','#b178cf','#98a3af','#000000'];
 const originalColors=['#ffffff','#c5a38b','#f5aaaa','#f3bd85','#f8df8b','#b9dfa0','#a9d5f2','#dfb8ec','#c4cbd2','#000000'];
 function paletteColor(value){const i=colors.indexOf(value);return state.saturation==='vivid'||i<0?value:originalColors[i]}
@@ -833,4 +853,11 @@ $('shareDefault').onclick=()=>{const url=new URL(location.href);url.search='';ur
 if(invalidShare)message('Invalid share link · restored your last local edits');
 else{updateProjectURL();if(urlLoaded)message('Loaded from share link')}
 window.addEventListener('pagehide',()=>{if(!invalidShare||urlLoaded)updateProjectURL()});
+
+function applyEgg(){
+ const sequence=['#ac7448','#ef6868','#f49a3c','#f1cc35','#75bd55','#579edb','#b178cf','#98a3af'];
+ const theme=state.channels.every((channel,index)=>channel.color===sequence[index%8])?'rainbow':state.channels.every(channel=>channel.color==='#000000')&&state.dualColor==='#000000'?'night':'';
+ if(theme)document.body.dataset.egg=theme;else delete document.body.dataset.egg;
+}
+applyEgg();
 </script></html>
