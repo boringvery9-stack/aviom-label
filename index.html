@@ -647,10 +647,28 @@ function isDefaultProject(data){
  const now=new Date(),today=String(now.getFullYear()).padStart(4,'0')+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
  return data.channels.every(c=>!c.name&&!c.sub&&c.color.toLowerCase()==='#ffffff')&&!data.dual&&!data.dualSub&&(!data.dualColor||data.dualColor.toLowerCase()==='#ffffff')&&!data.info.artist&&!data.info.engineer&&!data.info.event&&data.info.date===today&&data.showSub!==false&&data.showInfo!==false&&data.showRuler!==false&&data.fillMode!=='header'&&data.saturation!=='vivid';
 }
+function presetTheme(url=new URL(location.href)){return /\/(rainbow|night)\/?$/.exec(url.pathname)?.[1]||''}
+function presetProject(theme){
+ const data=blank(),sequence=['#ac7448','#ef6868','#f49a3c','#f1cc35','#75bd55','#579edb','#b178cf','#98a3af'];
+ data.channels.forEach((channel,index)=>channel.color=theme==='night'?'#000000':sequence[index%8]);
+ data.dualColor=theme==='night'?'#000000':'#ffffff';return data;
+}
+function isPresetProject(data,theme){
+ const expected=presetProject(theme),now=new Date();
+ expected.info.date=String(now.getFullYear()).padStart(4,'0')+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+ return encodeProject(data,currentModel)===encodeProject(expected,currentModel);
+}
+function clearPresetPath(url){if(presetTheme(url))url.pathname=url.pathname.replace(/(rainbow|night)\/?$/,'');return url}
 function projectURL(forceSnapshot=false){
  const url=new URL(location.href);url.searchParams.delete('update');url.searchParams.delete('model');url.searchParams.delete('default');
- if(!forceSnapshot&&isDefaultProject(state)){url.searchParams.delete('data');if(currentModel==='A640')url.searchParams.set('model','A640')}
- else url.searchParams.set('data',encodeProject(state,currentModel));
+ const theme=presetTheme(url);
+ if(!forceSnapshot&&theme&&isPresetProject(state,theme)){
+  url.pathname=url.pathname.replace(/\/$/,'');url.searchParams.delete('data');if(currentModel==='A640')url.searchParams.set('model','A640');
+ }else{
+  clearPresetPath(url);
+  if(!forceSnapshot&&isDefaultProject(state)){url.searchParams.delete('data');if(currentModel==='A640')url.searchParams.set('model','A640')}
+  else url.searchParams.set('data',encodeProject(state,currentModel));
+ }
  return url.href;
 }
 function updateProjectURL(){try{const url=projectURL();if(url!==location.href)history.replaceState(null,'',url);return url}catch{return null}}
@@ -669,6 +687,9 @@ try{
  if(encoded!==null){const project=decodeProject(encoded);state=project.data;currentModel=project.model;urlLoaded=true;try{localStorage.setItem(storageKey(),JSON.stringify(state));localStorage.setItem('aviom-active-model',currentModel)}catch{}}
 }catch{invalidShare=true}
 if(new URL(location.href).searchParams.get('default')==='1'&&!new URL(location.href).searchParams.has('data')){state=blank();currentModel=new URL(location.href).searchParams.get('model')==='A640'?'A640':'A360';invalidShare=false;}
+if(presetTheme()&&!new URL(location.href).searchParams.has('data')){
+ state=presetProject(presetTheme());currentModel=new URL(location.href).searchParams.get('model')==='A640'?'A640':'A360';invalidShare=false;
+}
 function message(t){$('status').textContent=t}function persist(){applyEgg();printSheet();scheduleOverflowCheck();scheduleProjectURL();try{localStorage.setItem(storageKey(),JSON.stringify(state));message('Saved in this browser')}catch{message('Browser storage is unavailable. Keep this page open to retain your edits.')}}function dark(hex){const n=hex.match(/\w\w/g).map(x=>parseInt(x,16));return n[0]*.299+n[1]*.587+n[2]*.114<150}
 const colors=['#ffffff','#ac7448','#ef6868','#f49a3c','#f1cc35','#75bd55','#579edb','#b178cf','#98a3af','#000000'];
 const originalColors=['#ffffff','#c5a38b','#f5aaaa','#f3bd85','#f8df8b','#b9dfa0','#a9d5f2','#dfb8ec','#c4cbd2','#000000'];
@@ -849,7 +870,7 @@ function checkPrintOverflow(){
 document.fonts.ready.then(scheduleOverflowCheck);window.addEventListener('resize',scheduleOverflowCheck);scheduleOverflowCheck();
 
 $('shareLink').onclick=()=>{clearTimeout(urlTimer);copyShareURL(projectURL(true),'Edited')};
-$('shareDefault').onclick=()=>{const url=new URL(location.href);url.search='';url.hash='';url.searchParams.set('default','1');if(currentModel==='A640')url.searchParams.set('model','A640');copyShareURL(url.href,'Default')};
+$('shareDefault').onclick=()=>{const url=clearPresetPath(new URL(location.href));url.search='';url.hash='';url.searchParams.set('default','1');if(currentModel==='A640')url.searchParams.set('model','A640');copyShareURL(url.href,'Default')};
 if(invalidShare)message('Invalid share link · restored your last local edits');
 else{updateProjectURL();if(urlLoaded)message('Loaded from share link')}
 window.addEventListener('pagehide',()=>{if(!invalidShare||urlLoaded)updateProjectURL()});
