@@ -798,8 +798,7 @@ function printSheet(){
  syncPrintInfo();const m=models[currentModel];const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.classList.add('cropmarks');svg.setAttribute('viewBox',`-6 -6 ${m.main+m.gap+m.extra+12} 180`);
  const path=document.createElementNS('http://www.w3.org/2000/svg','path');let d='';
  const width=m.main+m.gap+m.extra,height=10*m.height;
- for(const edge of [0,height])d+=`M -5 ${edge} h 4 M ${width+1} ${edge} h 4 `;
- for(let n=1;n<10;n++)d+=`M -5 ${n*m.height} H ${width+5} `;
+ for(let n=0;n<=10;n++)d+=`M -5 ${n*m.height} H ${width+5} `;
  for(const x of [0,m.main,m.main+m.gap,width])d+=`M ${x} -5 v 4 M ${x} ${height+1} v 4 `;
  path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke','#111');path.setAttribute('stroke-width','.15');svg.append(path);sheet.append(svg);
  for(let n=0;n<10;n++){
