@@ -555,7 +555,10 @@ button.color{gap:3px;font-size:9px}.color>.swatch{flex-basis:8px;width:8px;heigh
 
 @media screen{
  .actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:55px;align-items:center}
- .actions>#print{grid-column:1;justify-self:end}
+ .actions>.output-actions{grid-column:1;justify-self:end;display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+ .output-actions .primary{white-space:nowrap}
+ .output-actions #print{background:transparent;color:inherit}
+ .output-actions #print:hover{background:#74899c;color:white}
  .actions>.share-links{grid-column:2;justify-self:start;margin-left:0}
  @media(max-width:760px){
   .actions{display:flex;justify-content:center;flex-wrap:wrap;gap:16px}
@@ -607,7 +610,7 @@ button.color{gap:3px;font-size:9px}.color>.swatch{flex-basis:8px;width:8px;heigh
 
 <div class="setting"><span>Calibration ruler</span><button type="button" id="showRuler" class="toggle" role="switch" aria-checked="true" aria-label="Calibration ruler"><span class="toggle-text">ON</span><span class="toggle-thumb"></span></button></div>
 <div class="setting fill-setting"><span class="fill-caption">COLOR BAR:</span><span class="mode-label" id="headerLabel">Header only</span><button type="button" id="fillMode" class="toggle mode-toggle" role="switch" aria-checked="true" aria-label="Color fill: Full cell or Header only"><span class="toggle-thumb"></span></button><span class="mode-label" id="fullLabel">Full cell</span></div>
-</div><div class="actions"><button class="primary" id="print">PRINT / SAVE PDF</button><div class="share-links" role="group" aria-label="Share Link"><button type="button" id="shareLink" title="Copy a link to your current edits">Share Edited Link</button><button type="button" id="shareDefault" title="Copy a link to a blank default project">Share Default Link</button></div><span id="status" role="status">Edits are saved in the URL</span></div>
+</div><div class="actions"><div class="output-actions"><button type="button" class="primary" id="print">PRINT</button><button type="button" class="primary" id="downloadPDF">DOWNLOAD PDF</button></div><div class="share-links" role="group" aria-label="Share Link"><button type="button" id="shareLink" title="Copy a link to your current edits">Share Edited Link</button><button type="button" id="shareDefault" title="Copy a link to a blank default project">Share Default Link</button></div><span id="status" role="status">Edits are saved in the URL</span></div>
 <div class="help"><ol>
 <li><span lang="en">Your edits are saved in the URL. Copy the URL or bookmark the page to keep or share your edits.</span><br><span lang="zh-Hant">你編輯的資訊都保存在網址中，複製網址或新增書籤，即可保留或分享你的編輯。</span></li>
 <li><span lang="en">Print ten copies on A4 in landscape at 100% scale. Turn off headers and footers; enable background graphics for color.</span><br><span lang="zh-Hant">使用 A4 橫向、100% 比例列印十條標籤。請關閉頁首及頁尾；彩色列印請開啟背景圖形。</span></li>
@@ -730,6 +733,137 @@ function makeCell(c,label,index){
  }
  return cell;
 }
+
+// Render one reusable high-resolution strip. Keep cut marks and the edit link vector-based.
+function downloadLabelPDF(){
+ const m=models[currentModel],w=m.main+m.gap+m.extra,h=m.height;
+ const pt=72/25.4,scale=1.005,unit=pt*scale,left=(297*pt-w*unit)/2;
+ const X=x=>left+x*unit,Y=y=>194*pt-y*unit,footer=154/scale;
+ const objects=['','<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>',''];
+ const add=value=>objects.push(value)-1;
+ const stream=(dict,bytes)=>add('<< '+dict+' /Length '+bytes.length+' >>\nstream\n'+bytes+'\nendstream');
+ let commands='',images='',annotation='';
+ function paint(key,height,draw){
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.round(w*20);canvas.height=Math.round(height*20);
+  const ctx=canvas.getContext('2d');
+  ctx.scale(canvas.width/w,canvas.height/height);
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,w,height);
+  ctx.textBaseline='middle';
+  draw(ctx);
+  const bytes=atob(canvas.toDataURL('image/jpeg',.99).split(',')[1]);
+  if(!bytes.startsWith('\xff\xd8'))throw Error('JPEG unavailable');
+  const id=stream('/Type /XObject /Subtype /Image /Width '+canvas.width+' /Height '+canvas.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode',bytes);
+  images+='/'+key+' '+id+' 0 R ';
+  canvas.width=0;
+  return top=>{commands+='q '+w*unit+' 0 0 '+height*unit+' '+left+' '+Y(top+height)+' cm /'+key+' Do Q\n'};
+ }
+ function font(ctx,size,bold=false){ctx.font=(bold?'bold ':'')+size/pt+'px Arial,sans-serif'}
+ function lines(ctx,value,max){
+  const result=[];let line='';
+  for(const ch of value){
+   if(line&&ctx.measureText(line+ch).width>max){result.push(line);line=''}
+   line+=ch;
+  }
+  if(line)result.push(line);
+  return result;
+ }
+ const strip=paint('Strip',h,ctx=>{
+  let x=0;
+  const cells=state.channels.concat({name:state.dual,sub:state.dualSub||'',color:state.dualColor||'#ffffff'});
+  cells.forEach((cell,i)=>{
+   if(i===16)x=m.main+m.gap;
+   const width=i===16?m.extra:i===0||i===15?m.end:m.pitch;
+   const center=x+width/2+(i===0?-m.shift:i===15?m.shift:i===16?m.extraShift:0);
+   const header=state.fillMode==='header',sub=state.showSub!==false;
+   ctx.fillStyle=paletteColor(cell.color);ctx.fillRect(x,0,width,header?2.5:h);
+   ctx.fillStyle=!header&&cell.color==='#000000'?'#fff':'#111';ctx.textAlign='center';
+   font(ctx,9,true);
+   const rows=lines(ctx,cell.name,width-1.2);
+   const step=Math.min(3.175,(sub?6.35:h-(header?2.5:0))/Math.max(1,rows.length));
+   font(ctx,step*pt,true);
+   rows.forEach((row,j)=>ctx.fillText(row,center,(sub?5.975:(h+(header?2.5:0))/2)+(j-(rows.length-1)/2)*step,width-1.2));
+   if(sub&&cell.sub){font(ctx,7);ctx.fillText(cell.sub,center,11.108,width-1.2)}
+   x+=width;
+  });
+ });
+ for(let n=0;n<10;n++)strip(n*h);
+ function line(x,y,x2,y2,weight=.15){
+  commands+=weight*unit+' w '+X(x)+' '+Y(y)+' m '+X(x2)+' '+Y(y2)+' l S\n';
+ }
+ commands+='0.25 G\n';
+ for(let i=1;i<16;i++){const x=m.end+(i-1)*m.pitch;line(x,0,x,10*h)}
+ commands+='0.067 G\n';
+ for(let i=0;i<=10;i++)line(-5,i*h,w+5,i*h);
+ for(const x of [0,m.main,m.main+m.gap,w]){
+  line(x,-5,x,-1);line(x,0,x,10*h);line(x,10*h+1,x,10*h+5);
+ }
+ const info=state.showInfo!==false,ruler=state.showRuler!==false;
+ if(info||ruler)paint('Footer',29,ctx=>{
+  ctx.fillStyle='#222';font(ctx,8);
+  if(ruler)ctx.fillText('100 mm calibration ruler',0,9);
+  if(!info)return;
+  font(ctx,8,true);ctx.fillText('AVIOM '+currentModel,110,1.8);
+  let rows,size=8;
+  do{
+   font(ctx,size);
+   rows=[...$('printInfo').querySelectorAll('.print-info-field')].map(field=>[field.firstChild.textContent,lines(ctx,field.lastChild.textContent,w-128.5)]);
+   if(rows.reduce((sum,r)=>sum+r[1].length*size/pt*1.15+.6,0)<=23||size<=4)break;
+   size-=.25;
+  }while(true);
+  let y=5.5;
+  const lineHeight=Math.min(size/pt*1.15,(23-rows.length*.6)/Math.max(1,rows.reduce((n,r)=>n+r[1].length,0)));
+  for(const [key,values] of rows){
+   const dy=lineHeight;
+   font(ctx,size,true);ctx.fillText(key,110,y+dy/2,17);
+   font(ctx,size);
+   for(const v of values){ctx.fillText(v,128.5,y+dy/2);y+=dy}
+   y+=.6;
+  }
+ })(footer);
+ if(ruler){
+  line(0,footer+6,100,footer+6);
+  for(let i=0;i<=100;i+=10)line(i,footer+(i===0||i===100?0:4),i,footer+6);
+ }
+ let fonts='';
+ if(info){
+  commands+='0.6 G\n';line(110,footer+4.25,w,footer+4.25);
+  const link=$('printInfo').querySelector('a'),label=link.textContent;
+  const measure=document.createElement('canvas').getContext('2d');measure.font='100px Arial';
+  const x=w-measure.measureText(label).width*7.5/100/pt;
+  fonts='/Font << /F '+add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>')+' 0 R >>';
+  commands+='0 G 0 g BT /F '+7.5*scale+' Tf '+X(x)+' '+Y(footer+2.8)+' Td ('+label+') Tj ET\n';
+  line(x,footer+3.2,w,footer+3.2,.09);
+  const a=unit/Math.sqrt(2);
+  commands+='q '+[a,a,-a,a,X(x-2.6),Y(footer+1.8)].join(' ')+' cm 0.26 w 1 J -0.5 0 m 0.5 0 l S ';
+  for(let i=0;i<2;i++)commands+='0.24 0.53 m 0.91 0.53 l 1.61 0.53 1.61 -0.53 0.91 -0.53 c 0.24 -0.53 l S -1 0 0 -1 0 0 cm ';
+  commands+='Q\n';
+  const uri=Array.from(new TextEncoder().encode(link.href),b=>b.toString(16).padStart(2,'0')).join('');
+  const rect=[X(x-4.5),Y(footer+4),X(w),Y(footer)].join(' ');
+  annotation='/Annots ['+add('<< /Type /Annot /Subtype /Link /Rect ['+rect+'] /Border [0 0 0] /A << /S /URI /URI <'+uri+'> >> >>')+' 0 R]';
+ }
+ const body=stream('',commands);
+ objects[3]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+297*pt+' '+210*pt+'] /Resources << /XObject << '+images+' >> '+fonts+' >> /Contents '+body+' 0 R '+annotation+' >>';
+ // Binary strings keep JPEG bytes and cross-reference offsets in the same units.
+ let pdf='%PDF-1.4\n%\xff\xff\xff\xff\n',xref='0000000000 65535 f \n';
+ for(let i=1;i<objects.length;i++){
+  xref+=String(pdf.length).padStart(10,'0')+' 00000 n \n';
+  pdf+=i+' 0 obj\n'+objects[i]+'\nendobj\n';
+ }
+ const offset=pdf.length;
+ pdf+='xref\n0 '+objects.length+'\n'+xref+'trailer\n<< /Size '+objects.length+' /Root 1 0 R >>\nstartxref\n'+offset+'\n%%EOF';
+ const blob=new Blob([Uint8Array.from(pdf,c=>c.charCodeAt(0))],{type:'application/pdf'});
+ const anchor=document.createElement('a');
+ anchor.href=URL.createObjectURL(blob);anchor.download='Aviom-'+currentModel+'.pdf';
+ document.body.append(anchor);anchor.click();anchor.remove();
+ setTimeout(()=>URL.revokeObjectURL(anchor.href),60000);
+}
+$('downloadPDF').onclick=()=>{
+ closeColorMenu();document.activeElement.blur();
+ try{syncPrintInfo();downloadLabelPDF()}
+ catch(error){console.error(error);message('PDF download failed. Please use Print.')}
+};
+
 $('print').onclick=()=>{closeColorMenu();document.activeElement.blur();printSheet();window.print()};
 $('clearColors').onclick=()=>{if(confirm('Clear all channel colors?')){state.channels.forEach(c=>c.color='#ffffff');state.dualColor='#ffffff';render();persist()}};
 $('clearNames').onclick=()=>{if(confirm('Clear all channel names?')){state.channels.forEach(c=>c.name='');state.dual='';render();persist()}};
