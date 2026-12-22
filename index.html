@@ -387,7 +387,9 @@ button.color{gap:3px;font-size:9px}.color>.swatch{flex-basis:8px;width:8px;heigh
 
 @media print{
  .print-info{gap:.6mm;font-size:8pt;line-height:1.15}
- .print-model{font-size:8pt;padding-bottom:1mm;margin-bottom:.4mm}
+ .print-model{font-size:8pt;padding-bottom:1mm;margin-bottom:.4mm;display:flex;align-items:center;justify-content:space-between}
+ .print-edit{display:inline-flex;align-items:center;gap:1mm;color:#000;font:normal 7.5pt/1 Arial,sans-serif;letter-spacing:normal;text-decoration:underline;text-underline-offset:1pt;white-space:nowrap}
+ .print-edit svg{width:1em;height:1em}
  .print-info-field{grid-template-columns:17mm minmax(0,1fr);column-gap:1.5mm}
 }
 
@@ -757,6 +759,11 @@ function englishDate(value){const match=/^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
 function syncPrintInfo(){
  const target=$('printInfo');target.replaceChildren();target.hidden=state.showInfo===false;if(target.hidden)return;
  const model=document.createElement('div');model.className='print-model';model.textContent='AVIOM '+currentModel;target.append(model);
+ const edit=document.createElement('a');
+ edit.className='print-edit';
+ edit.href=projectURL(true);
+ edit.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>Edited Link of this Label';
+ model.append(edit);
  for(const [key,label] of [['artist','Artist'],['engineer','Engineer'],['event','Event'],['date','Date']]){
   const content=(state.info?.[key]||'').trim();if(!content)continue;
   const field=document.createElement('div');field.className='print-info-field';const caption=document.createElement('b');caption.textContent=label+': ';const value=document.createElement('span');value.textContent=key==='date'?englishDate(content):content;field.append(caption,value);target.append(field)
