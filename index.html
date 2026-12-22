@@ -552,12 +552,13 @@ button.color{gap:3px;font-size:9px}.color>.swatch{flex-basis:8px;width:8px;heigh
 }
 
 @media screen{
- .actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:55px;align-items:center}
- .actions>.output-actions{grid-column:1;justify-self:end;display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+ .actions{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);column-gap:20px;align-items:center}
+ .actions>.output-actions{grid-column:2;justify-self:center;display:flex;flex-wrap:nowrap;justify-content:center;gap:28px}
  .output-actions .primary{width:160px;flex:0 0 160px;white-space:nowrap;padding:12px 18px}
  .output-actions #print{background:transparent;color:inherit}
  .output-actions #print:hover{background:#74899c;color:white}
- .actions>.share-links{grid-column:2;justify-self:start;margin-left:0}
+ .actions>.share-links{grid-column:3;justify-self:end;margin-left:0}
+ @media(max-width:1100px){.actions>.share-links{grid-column:1 / -1;grid-row:2;justify-self:end;margin-top:12px}}
  @media(max-width:760px){
   .actions{display:flex;justify-content:center;flex-wrap:wrap;gap:16px}
   .actions>.share-links{margin-left:0;flex-wrap:wrap;justify-content:center}
