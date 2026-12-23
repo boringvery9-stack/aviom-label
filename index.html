@@ -786,7 +786,7 @@ function makeCell(c,label,index){
 // Render one reusable high-resolution strip. Keep cut marks and the edit link vector-based.
 function pdfFilename(){
  const clean=value=>String(value||'').normalize('NFC').replace(/[<>:"/\\\\|?*\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim().replace(/[. ]+$/,'');
- const suffix=['artist','engineer','event','date'].map(key=>clean(state.info?.[key])).filter(Boolean);
+ const suffix=['artist','event','engineer','date'].map(key=>clean(state.info?.[key])).filter(Boolean);
  const stem=['Aviom-'+currentModel,...suffix].join('_');
  let name='',bytes=0;
  for(const character of stem){const size=new TextEncoder().encode(character).length;if(bytes+size>236)break;name+=character;bytes+=size}
