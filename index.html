@@ -466,11 +466,11 @@ button.color{gap:3px;font-size:9px}.color>.swatch{flex-basis:8px;width:8px;heigh
 @media screen{
  main>.project-info{position:static;width:214px;display:grid;grid-template-columns:1fr;gap:5px;margin:22px 0 0;padding:0;border:0;background:transparent}
  main>.project-info>.setting{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;font-size:12px;font-weight:500;color:#586e82}
- main>.project-info label,main>.project-info .date-info{display:grid;grid-template-columns:62px minmax(0,1fr);gap:7px;text-align:left;align-items:center;font-size:11px}
+ main>.project-info label,main>.project-info .date-info{display:grid;grid-template-columns:56px minmax(0,1fr);gap:5px;text-align:left;align-items:center;font-size:11px}
  main>.project-info input:not([type=hidden]),main>.project-info .date-fields select{height:24px;padding:2px 4px;width:100%;min-width:0;font-size:11px}
  main>.project-info .date-fields{display:flex;align-items:center;gap:3px;min-width:0}
  main>.project-info #dateYear{flex:0 0 41px;width:41px;text-align:center;color:#354b60}
- main>.project-info #dateDay{flex:0 0 27px;width:27px;text-align:center;color:#354b60}
+ main>.project-info #dateDay{flex:0 0 35px;width:35px;text-align:center;color:#354b60}
  main>.project-info #dateMonth{flex:1;width:0;color:#354b60}
  .print-settings>.setting{transform:none!important}
  .print-settings>.fill-setting{transform:none!important}
@@ -616,7 +616,7 @@ button.color{gap:3px;font-size:9px}.color>.swatch{flex-basis:8px;width:8px;heigh
 </div><div class="actions"><div class="output-actions"><button type="button" class="primary" id="print">PRINT</button><button type="button" class="primary" id="downloadPDF">DOWNLOAD PDF</button></div><div class="share-links" role="group" aria-label="Share Link"><button type="button" id="shareLink" title="Copy a link to your current edits">Share Edited Link</button><button type="button" id="shareDefault" title="Copy a link to a blank default project">Share Default Link</button></div><span id="status" role="status">Edits are saved in the URL</span></div>
 <div class="help"><ol>
 <li><span lang="en">Your edits are saved in the URL. Copy the URL or bookmark the page to keep or share your edits.</span><br><span lang="zh-Hant">你編輯的資訊都保存在網址中，複製網址或新增書籤，即可保留或分享你的編輯。</span></li>
-<li><span lang="en">Turn on “Print information” before selecting “DOWNLOAD PDF” to include a link that reopens your label for editing.</span><br><span lang="zh-Hant">開啟資訊欄（Print information）後，按「DOWNLOAD PDF」，下載的 PDF 就會附上超連結，點選即可重新編輯這份標籤。</span></li>
+<li><span lang="en">Turn on “Print information” before selecting “DOWNLOAD PDF” to include a link that reopens your label for editing.</span><br><span lang="zh-Hant">開啟資訊欄（Print information）時，按「DOWNLOAD PDF」，下載的 PDF 就會附上超連結，點選即可重新編輯這份標籤。</span></li>
 <li><span lang="en">Print ten copies on A4 in landscape at 100% scale. Turn off headers and footers; enable background graphics for color.</span><br><span lang="zh-Hant">使用 A4 橫向、100% 比例列印十條標籤。請關閉頁首及頁尾；彩色列印請開啟背景圖形。</span></li>
 </ol></div>
 <p class="note" id="modelNote">Drawing-based layout: 222.603 × 14.2418 mm strip; approximately 13.96 mm channel spacing measured from the official chassis drawing. The manual’s label page states 13.69 mm instead. Dual width and gap remain provisional. Test-print alignment before use.</p>
@@ -856,7 +856,7 @@ function downloadLabelPDF(){
   let rows,size=8;
   do{
    font(ctx,size);
-   rows=[...$('printInfo').querySelectorAll('.print-info-field')].map(field=>[field.firstChild.textContent,lines(ctx,field.lastChild.textContent,w-128.5)]);
+   rows=[...$('printInfo').querySelectorAll('.print-info-field')].map(field=>{const value=lines(ctx,field.lastChild.textContent,w-128.5);return[field.firstChild.textContent,value.length?value:['']]});
    if(rows.reduce((sum,r)=>sum+r[1].length*size/pt*1.15+.6,0)<=23||size<=4)break;
    size-=.25;
   }while(true);
@@ -943,7 +943,7 @@ function syncPrintInfo(){
  const target=$('printInfo');target.replaceChildren();target.hidden=state.showInfo===false;if(target.hidden)return;
  const model=document.createElement('div');model.className='print-model';model.textContent='AVIOM '+currentModel;target.append(model);
  for(const [key,label] of [['artist','Artist'],['engineer','Engineer'],['event','Event'],['date','Date']]){
-  const content=(state.info?.[key]||'').trim();if(!content)continue;
+  const content=(state.info?.[key]||'').trim();
   const field=document.createElement('div');field.className='print-info-field';const caption=document.createElement('b');caption.textContent=label+': ';const value=document.createElement('span');value.textContent=key==='date'?englishDate(content):content;field.append(caption,value);target.append(field)
  }
 }
@@ -958,7 +958,9 @@ if(!state.info.date&&!urlLoaded){const today=new Date();state.info.date=String(t
 const storedDate=/^(\d{4})-(\d{2})-(\d{2})$/.exec(state.info?.date||'');
 if(storedDate){$('dateYear').value=storedDate[1];$('dateMonth').value=storedDate[2];$('dateDay').value=String(Number(storedDate[3]))}
 function updateDate(){
- const year=$('dateYear').value,month=$('dateMonth').value,day=$('dateDay').value;
+ const year=$('dateYear').value,day=$('dateDay').value;
+ if(!year&&!day)$('dateMonth').value='';
+ const month=$('dateMonth').value;
  const validYear=/^\d{4}$/.test(year)&&+year>=1;
  const maxDay=validYear&&month?new Date(Date.UTC(+year,+month,0)).getUTCDate():31;
  const validDay=/^\d{1,2}$/.test(day)&&+day>=1&&+day<=maxDay;
@@ -1039,7 +1041,7 @@ function checkPrintOverflow(){
  box.replaceChildren();const info=document.createElement('div');
  info.style.cssText='width:'+(m.main+m.gap+m.extra-110)+'mm;display:flex;flex-direction:column;gap:.6mm;font:6pt/1.15 Arial,sans-serif;';
  const heading=document.createElement('div');heading.style.cssText='font-size:8pt;padding:0 0 1mm;margin:0 0 .4mm;border-bottom:.15mm solid #999;';heading.textContent='AVIOM '+currentModel;info.append(heading);
- for(const key of ['artist','engineer','event','date']){const text=(state.info[key]||'').trim();if(!text)continue;const row=document.createElement('div');row.style.cssText='display:grid;grid-template-columns:17mm minmax(0,1fr);column-gap:1.5mm;';const label=document.createElement('b'),value=document.createElement('span');label.textContent=key+':';value.textContent=key==='date'?englishDate(text):text;value.style.cssText='min-width:0;overflow-wrap:anywhere;';row.append(label,value);info.append(row)}
+ for(const key of ['artist','engineer','event','date']){const text=(state.info[key]||'').trim();const row=document.createElement('div');row.style.cssText='display:grid;grid-template-columns:17mm minmax(0,1fr);column-gap:1.5mm;';const label=document.createElement('b'),value=document.createElement('span');label.textContent=key+':';value.textContent=key==='date'?englishDate(text):text;value.style.cssText='min-width:0;overflow-wrap:anywhere;';row.append(label,value);info.append(row)}
  box.append(info);const infoOver=state.showInfo!==false&&info.getBoundingClientRect().height>29*mm+.5;
  for(const [key,id] of [['artist','infoArtist'],['engineer','infoEngineer'],['event','infoEvent']])mark($(id),infoOver&&!!state.info[key]);
  box.replaceChildren();
