@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://boringvery9-aviom-label.pages.dev/sitemap.xml
