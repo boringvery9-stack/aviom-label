@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aviom A360 / A640 &amp; Behringer P16-M Label Generator</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aviom A360 / A640 &amp; Behringer P16-M Label Generator</title>
 <meta name="description" content="Free printable labels for Aviom A360, A640 and Behringer P16-M personal mixers. Edit channel names, subtitles and colors, link P16 stereo pairs, and print or download A4 PDFs.">
 <meta name="robots" content="index,follow">
 <meta name="author" content="WaiFan @boringvery9">
@@ -660,7 +660,7 @@ button.color{gap:3px;font-size:9px}.color>.swatch{flex-basis:8px;width:8px;heigh
  html.p16-ten .cropmarks{height:191mm!important}
 }
 </style>
-<main><div class="top-section"><div class="title-section"><header><div><h1>A360 — LABEL GENERATOR</h1></div></header><nav class="model-picker" aria-label="Mixer model"><button type="button" data-model="A360" aria-pressed="true">A360</button><button type="button" data-model="A640" aria-pressed="false">A640</button><button type="button" data-model="P16-M" aria-pressed="false">P16-M</button></nav></div></div>
+</head><body><main><div class="top-section"><div class="title-section"><header><div><h1>A360 — LABEL GENERATOR</h1></div></header><nav class="model-picker" aria-label="Mixer model"><button type="button" data-model="A360" aria-pressed="true">A360</button><button type="button" data-model="A640" aria-pressed="false">A640</button><button type="button" data-model="P16-M" aria-pressed="false">P16-M</button></nav></div></div>
 <div class="editor-heading"><span><i></i> CHANNEL LABELS</span><span id="copySummary">A4 LANDSCAPE / 10 COPIES</span></div><div class="editor-shell"><div class="workspace"><div class="preview-content"><div class="row-captions"><span>COLOR</span><span>NAME</span><div class="setting sub-setting"><span id="subCaption">SUB</span><button type="button" id="showSub" class="toggle" role="switch" aria-checked="true" aria-labelledby="subCaption" title="Show or hide subtitles"><span class="toggle-text">ON</span><span class="toggle-thumb"></span></button></div></div><div class="labels" id="labels"></div><div class="screen-ruler" id="screenRuler"><svg class="ruler-lines" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0V6H100V0 M10 4V6 M20 4V6 M30 4V6 M40 4V6 M50 4V6 M60 4V6 M70 4V6 M80 4V6 M90 4V6" fill="none" stroke="currentColor" stroke-width="0.15"/></svg><span>100 mm calibration ruler</span></div></div></div><div class="row-clear"><button type="button" id="clearColors" title="Clear all colors" aria-label="Clear all colors">Clear Color</button><button type="button" id="clearNames" title="Clear all names" aria-label="Clear all names">Clear Name</button><button type="button" id="clearSubs" title="Clear all subtitles" aria-label="Clear all subtitles">Clear Sub</button></div></div><section class="project-info" aria-label="Project information"><div class="setting"><span>Print information</span><button type="button" id="showInfo" class="toggle" role="switch" aria-checked="true" aria-label="Print information"><span class="toggle-text">ON</span><span class="toggle-thumb"></span></button></div>
 <label for="infoArtist">Artist:<input type="text" id="infoArtist" maxlength="80" autocomplete="off"></label>
 <label for="infoEngineer">Engineer:<input type="text" id="infoEngineer" maxlength="80" autocomplete="off"></label>
@@ -1195,4 +1195,4 @@ function applyEgg(){
 }
 applyEgg();
 </script><script>if(location.hostname==='boringvery9-aviom-label.pages.dev'){const beacon=document.createElement('script');beacon.defer=true;beacon.src='https://static.cloudflareinsights.com/beacon.min.js';beacon.dataset.cfBeacon=JSON.stringify({token:'1c3cf5d5be3d407a816a91c7840bf8e3',spa:false});beacon.referrerPolicy='no-referrer';document.head.append(beacon)}</script>
-</html>
+</body></html>
