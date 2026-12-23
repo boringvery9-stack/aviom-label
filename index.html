@@ -600,16 +600,13 @@ button.color{gap:3px;font-size:9px}.color>.swatch{flex-basis:8px;width:8px;heigh
  body[data-egg] input.name,body[data-egg] input.sub{background:#fafcfd!important}
 }
 
-/* Gently tighten the four desktop gaps without changing instruction line spacing. */
+/* Keep the original desktop spacing without the subtitle row. */
 @media screen and (min-width:901px){
  main{margin-top:18px}
- .title-section header{min-height:83px;margin-bottom:16px}
- .title-section h1{margin-bottom:6px}
- .actions{margin-bottom:32px}
- footer{margin-top:16px}
+ .title-section header{min-height:72px}
 }
 </style>
-<main><div class="top-section"><div class="title-section"><header><div><h1>A360 — LABEL GENERATOR</h1><p>Create one label strip. Print ten copies on A4.</p></div></header><nav class="model-picker" aria-label="Mixer model"><button type="button" data-model="A360" aria-pressed="true">A360</button><button type="button" data-model="A640" aria-pressed="false">A640</button></nav></div></div>
+<main><div class="top-section"><div class="title-section"><header><div><h1>A360 — LABEL GENERATOR</h1></div></header><nav class="model-picker" aria-label="Mixer model"><button type="button" data-model="A360" aria-pressed="true">A360</button><button type="button" data-model="A640" aria-pressed="false">A640</button></nav></div></div>
 <div class="editor-heading"><span><i></i> CHANNEL LABELS</span><span>A4 LANDSCAPE / 10 COPIES</span></div><div class="editor-shell"><div class="workspace"><div class="preview-content"><div class="row-captions"><span>COLOR</span><span>NAME</span><div class="setting sub-setting"><span id="subCaption">SUB</span><button type="button" id="showSub" class="toggle" role="switch" aria-checked="true" aria-labelledby="subCaption" title="Show or hide subtitles"><span class="toggle-text">ON</span><span class="toggle-thumb"></span></button></div></div><div class="labels" id="labels"></div><div class="screen-ruler" id="screenRuler"><svg class="ruler-lines" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0V6H100V0 M10 4V6 M20 4V6 M30 4V6 M40 4V6 M50 4V6 M60 4V6 M70 4V6 M80 4V6 M90 4V6" fill="none" stroke="currentColor" stroke-width="0.15"/></svg><span>100 mm calibration ruler</span></div></div></div><div class="row-clear"><button type="button" id="clearColors" title="Clear all colors" aria-label="Clear all colors">Clear Color</button><button type="button" id="clearNames" title="Clear all names" aria-label="Clear all names">Clear Name</button><button type="button" id="clearSubs" title="Clear all subtitles" aria-label="Clear all subtitles">Clear Sub</button></div></div><section class="project-info" aria-label="Project information"><div class="setting"><span>Print information</span><button type="button" id="showInfo" class="toggle" role="switch" aria-checked="true" aria-label="Print information"><span class="toggle-text">ON</span><span class="toggle-thumb"></span></button></div>
 <label for="infoArtist">Artist:<input type="text" id="infoArtist" maxlength="80" autocomplete="off"></label>
 <label for="infoEngineer">Engineer:<input type="text" id="infoEngineer" maxlength="80" autocomplete="off"></label>
