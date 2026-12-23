@@ -202,10 +202,10 @@ button.color{gap:3px;font-size:9px}.color>.swatch{flex-basis:8px;width:8px;heigh
  .workspace{padding-left:54px}
  .preview-content{position:relative}
  .row-captions{position:absolute;left:-54px;top:27px;width:46px;height:130px;color:#586e82;font-size:10px;letter-spacing:.2px;text-align:right;pointer-events:none}
- .row-captions span{position:absolute;right:0;line-height:16px;transform:translateY(-50%)}
- .row-captions span:nth-child(1){top:23px}
- .row-captions span:nth-child(2){top:70px}
- .row-captions span:nth-child(3){top:104px}
+ .row-captions>span{position:absolute;right:0;line-height:16px;transform:translateY(-50%)}
+ .row-captions>span:nth-child(1){top:23px}
+ .row-captions>span:nth-child(2){top:70px}
+ .row-captions>span:nth-child(3){top:104px}
  @media(max-width:900px){.workspace{padding-left:54px}}
 }
 @media print{.row-captions{display:none!important}}
@@ -213,7 +213,7 @@ button.color{gap:3px;font-size:9px}.color>.swatch{flex-basis:8px;width:8px;heigh
 @media screen{
  .workspace{padding-left:54px}
  .row-captions{left:-64px;width:46px;font-size:12px;font-weight:500;letter-spacing:.5px;text-align:center}
- .row-captions span{left:0;right:0;width:100%}
+ .row-captions>span{left:0;right:0;width:100%}
  @media(max-width:900px){.workspace{padding-left:54px}}
 }
 
@@ -504,7 +504,7 @@ button.color{gap:3px;font-size:9px}.color>.swatch{flex-basis:8px;width:8px;heigh
 
 @media screen{
  .sub-hidden input.sub{visibility:hidden;pointer-events:none}
- .sub-hidden .row-captions span:nth-child(3),.sub-hidden #clearSubs{visibility:hidden;pointer-events:none}
+ .sub-hidden #clearSubs{visibility:hidden;pointer-events:none}
 }
 @media print{
  .sub-hidden .psub{display:none!important}
@@ -520,9 +520,9 @@ button.color{gap:3px;font-size:9px}.color>.swatch{flex-basis:8px;width:8px;heigh
 }
 
 @media screen{
- .editor-shell>.row-clear .sub-setting{position:absolute;top:132px;left:0;width:90px;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:11px;white-space:nowrap}
- .editor-shell>.row-clear .sub-setting #showSub{position:relative;top:auto;left:auto;right:auto;width:52px;height:24px;padding:0;transform:none;font-size:10px;line-height:1;border-radius:20px}
- .editor-shell>.row-clear .sub-setting #showSub .toggle-thumb{width:16px;height:16px}
+ .row-captions .sub-setting{position:absolute;top:116px;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;pointer-events:auto}
+ .row-captions .sub-setting #showSub{position:relative;top:auto;left:auto;right:auto;width:52px;height:24px;padding:0;transform:none;font-size:10px;line-height:1;border-radius:20px}
+ .row-captions .sub-setting #showSub .toggle-thumb{width:16px;height:16px}
  .print-settings{display:flex;flex-direction:column;align-items:center;gap:6px}
  .print-settings>.setting:not(.saturation-setting):not(.fill-setting){margin-top:12px}
  .print-settings>.setting{display:grid!important;grid-template-columns:105px 110px 52px 90px;column-gap:12px;align-items:center;justify-content:center;transform:none!important;width:auto}
@@ -597,7 +597,7 @@ button.color{gap:3px;font-size:9px}.color>.swatch{flex-basis:8px;width:8px;heigh
 }
 </style>
 <main><div class="top-section"><div class="title-section"><header><div><h1>A360 — LABEL GENERATOR</h1><p>Create one label strip. Print ten copies on A4.</p></div></header><nav class="model-picker" aria-label="Mixer model"><button type="button" data-model="A360" aria-pressed="true">A360</button><button type="button" data-model="A640" aria-pressed="false">A640</button></nav></div></div>
-<div class="editor-heading"><span><i></i> CHANNEL LABELS</span><span>A4 LANDSCAPE / 10 COPIES</span></div><div class="editor-shell"><div class="workspace"><div class="preview-content"><div class="row-captions" aria-hidden="true"><span>COLOR</span><span>NAME</span><span>SUB</span></div><div class="labels" id="labels"></div><div class="screen-ruler" id="screenRuler"><svg class="ruler-lines" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0V6H100V0 M10 4V6 M20 4V6 M30 4V6 M40 4V6 M50 4V6 M60 4V6 M70 4V6 M80 4V6 M90 4V6" fill="none" stroke="currentColor" stroke-width="0.15"/></svg><span>100 mm calibration ruler</span></div></div></div><div class="row-clear"><button type="button" id="clearColors" title="Clear all colors" aria-label="Clear all colors">Clear Color</button><button type="button" id="clearNames" title="Clear all names" aria-label="Clear all names">Clear Name</button><button type="button" id="clearSubs" title="Clear all subtitles" aria-label="Clear all subtitles">Clear Sub</button><div class="setting sub-setting"><span>Show Sub</span><button type="button" id="showSub" class="toggle" role="switch" aria-checked="true" aria-label="Show subtitles"><span class="toggle-text">ON</span><span class="toggle-thumb"></span></button></div></div></div><section class="project-info" aria-label="Project information"><div class="setting"><span>Print information</span><button type="button" id="showInfo" class="toggle" role="switch" aria-checked="true" aria-label="Print information"><span class="toggle-text">ON</span><span class="toggle-thumb"></span></button></div>
+<div class="editor-heading"><span><i></i> CHANNEL LABELS</span><span>A4 LANDSCAPE / 10 COPIES</span></div><div class="editor-shell"><div class="workspace"><div class="preview-content"><div class="row-captions"><span>COLOR</span><span>NAME</span><span>SUB</span><div class="setting sub-setting"><button type="button" id="showSub" class="toggle" role="switch" aria-checked="true" aria-label="Show subtitles"><span class="toggle-text">ON</span><span class="toggle-thumb"></span></button></div></div><div class="labels" id="labels"></div><div class="screen-ruler" id="screenRuler"><svg class="ruler-lines" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0V6H100V0 M10 4V6 M20 4V6 M30 4V6 M40 4V6 M50 4V6 M60 4V6 M70 4V6 M80 4V6 M90 4V6" fill="none" stroke="currentColor" stroke-width="0.15"/></svg><span>100 mm calibration ruler</span></div></div></div><div class="row-clear"><button type="button" id="clearColors" title="Clear all colors" aria-label="Clear all colors">Clear Color</button><button type="button" id="clearNames" title="Clear all names" aria-label="Clear all names">Clear Name</button><button type="button" id="clearSubs" title="Clear all subtitles" aria-label="Clear all subtitles">Clear Sub</button></div></div><section class="project-info" aria-label="Project information"><div class="setting"><span>Print information</span><button type="button" id="showInfo" class="toggle" role="switch" aria-checked="true" aria-label="Print information"><span class="toggle-text">ON</span><span class="toggle-thumb"></span></button></div>
 <label for="infoArtist">Artist:<input type="text" id="infoArtist" maxlength="80" autocomplete="off"></label>
 <label for="infoEngineer">Engineer:<input type="text" id="infoEngineer" maxlength="80" autocomplete="off"></label>
 <label for="infoEvent">Event:<input type="text" id="infoEvent" maxlength="80" autocomplete="off"></label>
