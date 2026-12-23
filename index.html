@@ -605,6 +605,11 @@ button.color{gap:3px;font-size:9px}.color>.swatch{flex-basis:8px;width:8px;heigh
  main{margin-top:18px}
  .title-section header{min-height:72px}
 }
+@media screen and (min-width:901px){
+ .title-section .model-picker{margin-top:calc(-8px - var(--title-gap-reduction,0px))}
+ .print-settings{gap:calc(6px + var(--title-gap-reduction,0px) / 6)}
+ .help{line-height:calc(2em + var(--help-leading-extra,0px))}
+}
 </style>
 <main><div class="top-section"><div class="title-section"><header><div><h1>A360 — LABEL GENERATOR</h1></div></header><nav class="model-picker" aria-label="Mixer model"><button type="button" data-model="A360" aria-pressed="true">A360</button><button type="button" data-model="A640" aria-pressed="false">A640</button></nav></div></div>
 <div class="editor-heading"><span><i></i> CHANNEL LABELS</span><span>A4 LANDSCAPE / 10 COPIES</span></div><div class="editor-shell"><div class="workspace"><div class="preview-content"><div class="row-captions"><span>COLOR</span><span>NAME</span><div class="setting sub-setting"><span id="subCaption">SUB</span><button type="button" id="showSub" class="toggle" role="switch" aria-checked="true" aria-labelledby="subCaption" title="Show or hide subtitles"><span class="toggle-text">ON</span><span class="toggle-thumb"></span></button></div></div><div class="labels" id="labels"></div><div class="screen-ruler" id="screenRuler"><svg class="ruler-lines" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0V6H100V0 M10 4V6 M20 4V6 M30 4V6 M40 4V6 M50 4V6 M60 4V6 M70 4V6 M80 4V6 M90 4V6" fill="none" stroke="currentColor" stroke-width="0.15"/></svg><span>100 mm calibration ruler</span></div></div></div><div class="row-clear"><button type="button" id="clearColors" title="Clear all colors" aria-label="Clear all colors">Clear Color</button><button type="button" id="clearNames" title="Clear all names" aria-label="Clear all names">Clear Name</button><button type="button" id="clearSubs" title="Clear all subtitles" aria-label="Clear all subtitles">Clear Sub</button></div></div><section class="project-info" aria-label="Project information"><div class="setting"><span>Print information</span><button type="button" id="showInfo" class="toggle" role="switch" aria-checked="true" aria-label="Print information"><span class="toggle-text">ON</span><span class="toggle-thumb"></span></button></div>
@@ -992,6 +997,24 @@ function alignProjectInfo(){
  info.style.top=(box.bottom-base.top+22)+'px';info.style.left=(box.left-base.left)+'px';
 }
 requestAnimationFrame(alignProjectInfo);document.fonts.ready.then(alignProjectInfo);window.addEventListener('resize',alignProjectInfo);
+
+
+function redistributeDesktopSpace(){
+ const root=document.documentElement,help=document.querySelector('.help'),footer=document.querySelector('footer');
+ root.style.removeProperty('--title-gap-reduction');root.style.removeProperty('--help-leading-extra');
+ if(!matchMedia('(min-width:901px)').matches)return;
+ const originalFooter=footer.getBoundingClientRect().top;
+ const gap=document.querySelector('.model-picker').getBoundingClientRect().top-document.querySelector('h1').getBoundingClientRect().bottom;
+ root.style.setProperty('--title-gap-reduction',Math.max(0,gap*.3)+'px');
+ const lineHeight=parseFloat(getComputedStyle(help).lineHeight);
+ const lines=Array.from(help.querySelectorAll('li')).reduce((sum,item)=>sum+item.getBoundingClientRect().height/lineHeight,0);
+ const recovered=originalFooter-footer.getBoundingClientRect().top;
+ if(lines>0)root.style.setProperty('--help-leading-extra',Math.max(0,recovered/lines)+'px');
+ alignProjectInfo();
+}
+requestAnimationFrame(redistributeDesktopSpace);
+document.fonts.ready.then(redistributeDesktopSpace);
+window.addEventListener('resize',redistributeDesktopSpace);
 
 function printSheet(){
  const sheet=$('printSheet');sheet.replaceChildren();document.querySelector('.ruler').classList.toggle('ruler-off',state.showRuler===false);sheet.classList.toggle('header-fill',state.fillMode==='header');
