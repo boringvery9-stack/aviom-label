@@ -599,6 +599,31 @@ button.color{gap:3px;font-size:9px}.color>.swatch{flex-basis:8px;width:8px;heigh
  body[data-egg] .editor-heading>span:first-child::after{background:transparent}
  body[data-egg] input.name,body[data-egg] input.sub{background:#fafcfd!important}
 }
+
+/* Keep desktop controls and instructions within a shorter first view. */
+@media screen and (min-width:901px){
+ main{margin-top:18px;margin-bottom:16px}
+ .title-section header{min-height:80px;margin-bottom:14px}
+ .print-settings{margin-top:18px;gap:4px}
+ .print-settings>.setting:not(.saturation-setting):not(.fill-setting){margin-top:8px}
+ .actions{margin-top:18px;margin-bottom:30px}
+ .help{padding-top:12px;line-height:1.55}
+ .help li{margin:3px 0}
+ footer{margin-top:12px}
+}
+@media screen and (min-width:901px) and (max-height:800px){
+ main{margin-top:8px;margin-bottom:10px}
+ .title-section header{min-height:72px;margin-bottom:10px}
+ .editor-shell .workspace{padding-top:18px;padding-bottom:16px}
+ .screen-ruler{margin-top:14px}
+ .print-settings>.setting{height:24px;min-height:24px;padding-top:0;padding-bottom:0}
+ .title-section h1{margin-bottom:8px}
+ .actions{margin-bottom:22px}
+ .help{font-size:12px;line-height:1.333333;padding-top:4px}
+ .help li{margin:1px 0}
+ footer{margin-top:4px}
+ main{margin-bottom:4px}
+}
 </style>
 <main><div class="top-section"><div class="title-section"><header><div><h1>A360 — LABEL GENERATOR</h1><p>Create one label strip. Print ten copies on A4.</p></div></header><nav class="model-picker" aria-label="Mixer model"><button type="button" data-model="A360" aria-pressed="true">A360</button><button type="button" data-model="A640" aria-pressed="false">A640</button></nav></div></div>
 <div class="editor-heading"><span><i></i> CHANNEL LABELS</span><span>A4 LANDSCAPE / 10 COPIES</span></div><div class="editor-shell"><div class="workspace"><div class="preview-content"><div class="row-captions"><span>COLOR</span><span>NAME</span><div class="setting sub-setting"><span id="subCaption">SUB</span><button type="button" id="showSub" class="toggle" role="switch" aria-checked="true" aria-labelledby="subCaption" title="Show or hide subtitles"><span class="toggle-text">ON</span><span class="toggle-thumb"></span></button></div></div><div class="labels" id="labels"></div><div class="screen-ruler" id="screenRuler"><svg class="ruler-lines" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0V6H100V0 M10 4V6 M20 4V6 M30 4V6 M40 4V6 M50 4V6 M60 4V6 M70 4V6 M80 4V6 M90 4V6" fill="none" stroke="currentColor" stroke-width="0.15"/></svg><span>100 mm calibration ruler</span></div></div></div><div class="row-clear"><button type="button" id="clearColors" title="Clear all colors" aria-label="Clear all colors">Clear Color</button><button type="button" id="clearNames" title="Clear all names" aria-label="Clear all names">Clear Name</button><button type="button" id="clearSubs" title="Clear all subtitles" aria-label="Clear all subtitles">Clear Sub</button></div></div><section class="project-info" aria-label="Project information"><div class="setting"><span>Print information</span><button type="button" id="showInfo" class="toggle" role="switch" aria-checked="true" aria-label="Print information"><span class="toggle-text">ON</span><span class="toggle-thumb"></span></button></div>
