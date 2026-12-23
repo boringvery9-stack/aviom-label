@@ -922,7 +922,7 @@ function downloadLabelPDF(){
  const blob=new Blob([Uint8Array.from(pdf,c=>c.charCodeAt(0))],{type:'application/pdf'});
  const anchor=document.createElement('a');
  anchor.href=URL.createObjectURL(blob);anchor.download=pdfFilename();
- document.body.append(anchor);anchor.click();anchor.remove();
+ document.body.append(anchor);anchor.click();recordUsage('pdf_download');anchor.remove();
  setTimeout(()=>URL.revokeObjectURL(anchor.href),60000);
 }
 $('downloadPDF').onclick=()=>{
@@ -931,7 +931,7 @@ $('downloadPDF').onclick=()=>{
  catch(error){console.error(error);message('PDF download failed. Please use Print.')}
 };
 
-$('print').onclick=()=>{closeColorMenu();document.activeElement.blur();printSheet();window.print()};
+$('print').onclick=()=>{closeColorMenu();document.activeElement.blur();printSheet();recordUsage('print');window.print()};
 $('clearColors').onclick=()=>{if(confirm('Clear all channel colors?')){state.channels.forEach(c=>c.color='#ffffff');state.dualColor='#ffffff';render();persist()}};
 $('clearNames').onclick=()=>{if(confirm('Clear all channel names?')){state.channels.forEach(c=>c.name='');state.dual='';render();persist()}};
 $('clearSubs').onclick=()=>{if(confirm('Clear all subtitles?')){state.channels.forEach(c=>c.sub='');state.dualSub='';render();persist()}};
@@ -1016,6 +1016,14 @@ requestAnimationFrame(redistributeDesktopSpace);
 document.fonts.ready.then(redistributeDesktopSpace);
 window.addEventListener('resize',redistributeDesktopSpace);
 
+// Only fixed event names and model are sent; never labels, URLs or project information.
+function recordUsage(event){
+ if(location.hostname!=='boringvery9-aviom-label.pages.dev')return;
+ try{fetch('https://aviom-label-usage.boringvery9.workers.dev/event',{
+  method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({event,model:currentModel}),
+  credentials:'omit',referrerPolicy:'no-referrer',keepalive:true
+ }).catch(()=>{});}catch{}
+}
 function printSheet(){
  const sheet=$('printSheet');sheet.replaceChildren();document.querySelector('.ruler').classList.toggle('ruler-off',state.showRuler===false);sheet.classList.toggle('header-fill',state.fillMode==='header');
  syncPrintInfo();const m=models[currentModel];const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.classList.add('cropmarks');svg.setAttribute('viewBox',`-6 -6 ${m.main+m.gap+m.extra+12} 180`);
